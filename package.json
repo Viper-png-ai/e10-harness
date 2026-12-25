@@ -1,0 +1,15 @@
+{
+  "name": "e10-harness",
+  "version": "7.0.0",
+  "private": true,
+  "type": "module",
+  "description": "泛微 E10 低代码搭建 Harness：澄清前置 + 指纹闸门 + 生产自检",
+  "scripts": {
+    "test": "node tests/gate.test.mjs",
+    "seal": "node scripts/seal.mjs",
+    "check": "npm test && npm run seal"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

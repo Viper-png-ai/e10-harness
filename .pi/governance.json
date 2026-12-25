@@ -1,0 +1,14 @@
+{
+  "schemaVersion": "e10.governance/v1",
+  "version": "v7.0.0",
+  "sealedAt": "2026-12-25T09:55:48.926Z",
+  "files": {
+    ".pi/e10-core.mjs": "72efeda5928a59839bb9788b4d0669de1ef73acc3e75cd89d073846c1d7daf3f",
+    ".pi/extensions/e10-gate.ts": "0e7a4c1be9f529d9146017b0d5507501ae605fd9b1256cb5b94e195bde1da27f",
+    ".pi/skills/e10-build/SKILL.md": "b60de55b5cac954bed9bdae62c9655559ddc08e0446add4aee47739ace0b5ac6",
+    "package.json": "b576294f122c5e85852c3f8ec46c3b32b640d2697b57dfc31ff6ea4a8f5f4278",
+    "scripts/seal.mjs": "19da06ead0eec0237169d469706718d094f476db8988cc49ca7240823adb27d5",
+    "tests/gate.test.mjs": "08ae648f671c1221de8870d2f9faf56ba4226071bc1055bebf2efd8f9a4eb8eb",
+    ".github/workflows/ci.yml": "3e983661e644411cef509674d91eef0485f6a85807301735fa8e0b71bba50050"
+  }
+}

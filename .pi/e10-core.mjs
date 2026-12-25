@@ -1,19 +1,33 @@
 /**
- * E10 低代码搭建 Harness · v6 核心状态机与安全闸门（与 Pi 解耦，便于单元测试）
+ * E10 低代码搭建 Harness · v7 核心状态机与安全闸门（与 Pi 解耦，便于单元测试）
  *
  * 设计原则：
  *   1. 权威状态只由人类 / 命令（/e10-clarify、/e10-approve）推进，存于 .pi/e10-state.json
  *   2. 澄清确认使用需求文件全文 SHA-256 + 单调递增 epoch，替换/还原文件一律失效（fail-closed）
  *   3. 批准书同时绑定 requirementsSha256、epoch、planHash、specHash、originHash
- *   4. 受保护文件：需求 / 澄清书 / 批准书 / 状态机 / trace / *.spec.json / *.plan.json / *.plan.state.json
- *   5. 命令解析防分段绕过、命令替换注入、路径逃逸与直接调用 CLI 入口
- *   6. 唯一放行的写操作：与状态机完全一致的 spec apply，追加带 seq/epoch/planHash 的审计
+ *   4. 受保护文件：需求 / 澄清书 / 批准书 / 状态机 / trace / 治理代码与锚点 / *.spec.json / *.plan.json / *.plan.state.json
+ *   5. 命令解析防分段绕过、命令替换注入、路径逃逸、目录级覆盖与直接调用 CLI 入口
+ *   6. 治理自保护：治理文件哈希与 .pi/governance.json 锚点不一致时全局 fail-closed
+ *   7. 唯一放行的写操作：与状态机完全一致的 spec apply，追加带 seq/epoch/planHash 的审计
  */
 import { createHash } from "node:crypto";
-import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
 import { dirname, relative, resolve, sep } from "node:path";
 
-export const GATE_VERSION = "v6.0.0";
+export const GATE_VERSION = "v7.0.0";
+
+/** 治理文件：闸门自身代码、Skill、测试、CI 与锚点，任何工具都不得改写 */
+export const GOVERNANCE_FILES = [
+  ".pi/e10-core.mjs",
+  ".pi/extensions/e10-gate.ts",
+  ".pi/skills/e10-build/SKILL.md",
+  ".pi/governance.json",
+  "package.json",
+  "scripts/seal.mjs",
+  "tests/gate.test.mjs",
+  ".github/workflows/ci.yml",
+];
 
 const PROTECTED_EXACT = [
   "demo/requirements.json",
@@ -21,6 +35,7 @@ const PROTECTED_EXACT = [
   "demo/approved-plan.json",
   ".pi/e10-state.json",
   "trace.jsonl",
+  ...GOVERNANCE_FILES,
 ];
 
 const READONLY_PURE = /^(?:cat|head|tail|grep|rg|find|ls|dir|type|sha256sum|certutil|wc|more|less|Get-Content|Select-String)\b/i;
@@ -68,6 +83,7 @@ export function createGate(projectRoot) {
   const APPROVED = resolve(DEMO, "approved-plan.json");
   const STATE = resolve(ROOT, ".pi/e10-state.json");
   const TRACE = resolve(ROOT, "trace.jsonl");
+  const ANCHOR = resolve(ROOT, ".pi/governance.json");
   const DEFAULT_PLAN = "demo/forms.plan.json";
 
   const rootWithSep = ROOT.endsWith(sep) ? ROOT : ROOT + sep;
@@ -94,7 +110,7 @@ export function createGate(projectRoot) {
   /** 绝对保护：状态文件、批准书、施工单与审计，模型任何工具都不得改写 */
   function isProtectedRel(rel) {
     const r = rel.replace(/\\/g, "/").toLowerCase();
-    if (PROTECTED_EXACT.includes(r)) return true;
+    if (PROTECTED_EXACT.some((x) => x.toLowerCase() === r)) return true;
     if (/\.plan\.json$/i.test(r)) return true;
     if (/\.plan\.state\.json$/i.test(r)) return true;
     if (r.includes(".plan.snapshots/")) return true;
@@ -156,6 +172,27 @@ export function createGate(projectRoot) {
 
   function saveState(state) {
     writeJson(STATE, state);
+  }
+
+  /**
+   * 治理锚点自检：生产仓库带 .pi/governance.json（由 npm run seal 生成），
+   * 逐一核对治理文件全文 SHA-256；任何漂移即全局 fail-closed，防止模型改闸门代码后重启绕过。
+   * 单元测试临时目录无锚文件时跳过（sealed: false）。
+   */
+  function checkGovernance() {
+    const anchor = readJson(ANCHOR);
+    if (!anchor || !anchor.files || typeof anchor.files !== "object") {
+      return { ok: true, sealed: false, drift: [] };
+    }
+    const drift = [];
+    for (const rel of GOVERNANCE_FILES) {
+      if (rel === ".pi/governance.json") continue; // 锚点自身不做自引用哈希
+      const expected = anchor.files[rel];
+      if (!expected) continue;
+      const actual = sha256OrNull(resolve(ROOT, rel));
+      if (!actual || actual.full !== expected) drift.push(rel);
+    }
+    return { ok: drift.length === 0, sealed: true, drift, version: anchor.version || null };
   }
 
   function validateRequirements(raw) {
@@ -299,14 +336,43 @@ export function createGate(projectRoot) {
     return { kind: "block", reason: "非白名单命令" };
   }
 
-  /** 检测 bash/powershell 里对受保护文件的写意图（合法 e10-cli 段已列入 allowedPaths） */
+  const WRITE_VERBS = /^(?:cp|copy|mv|move|rm|del|rd|rmdir|rsync|tar|unzip|expand|robocopy|xcopy|ln|git|sed|perl|python(?:3)?|node|powershell|pwsh|install)\b/i;
+
+  /** 目录是否（递归 3 层）包含受保护文件；用于阻断 mv/cp -r/rm -rf 目录级覆盖 */
+  function dirContainsProtected(abs, depth = 0) {
+    if (depth > 3 || !isInProject(abs)) return null;
+    let st;
+    try { st = statSync(abs); } catch { return null; }
+    if (!st.isDirectory()) return null;
+    const rel = relOf(abs);
+    if (rel === "." || isProtectedRel(rel)) {
+      for (const exact of PROTECTED_EXACT) {
+        if (exact.startsWith(rel === "." ? "" : rel + "/")) return exact;
+      }
+    }
+    let entries;
+    try { entries = readdirSync(abs, { withFileTypes: true }); } catch { return null; }
+    for (const e of entries) {
+      const child = resolve(abs, e.name);
+      if (e.isDirectory()) {
+        const hit = dirContainsProtected(child, depth + 1);
+        if (hit) return hit;
+      } else {
+        const hit = protectedTarget(child);
+        if (hit) return hit;
+      }
+    }
+    return null;
+  }
+
+  /** 检测 bash/powershell 里对受保护文件或目录的写意图（合法 e10-cli 段已列入 allowedPaths） */
   function findProtectedWrite(cmd, allowedPaths, state) {
     const segments = cmd.split(/&&|\|\||[;|\r\n]/);
     for (const seg of segments) {
       const s = seg.trim();
       if (!s || isPureReadSegment(s)) continue;
       // 收集路径 token：常见相对/绝对路径与文件名
-      const tokens = s.match(/(?:\.{0,2}[\\/])?[\w.\-]+(?:[\\/][\w.\-]+)*\.(?:json|jsonl|ts|md|txt)/gi) || [];
+      const tokens = s.match(/(?:\.{0,2}[\\/])?[\w.\-]+(?:[\\/][\w.\-]+)*\.(?:json|jsonl|ts|md|txt|yml|yaml|mjs)/gi) || [];
       // 重定向目标（如 > demo/requirements.json）
       const redirs = [...s.matchAll(/>{1,2}\s*(\S+)/g)].map((m) => m[1]);
       for (const raw of [...tokens, ...redirs]) {
@@ -316,6 +382,17 @@ export function createGate(projectRoot) {
         if (spec && checkClarification(state).ok) continue;
         const hit = protectedTarget(abs);
         if (hit && !allowedPaths.includes(normPath(abs))) return hit;
+      }
+      // 目录级覆盖：mv demo demo_old / cp -r demo/_backup/. demo/ / rm -rf .pi
+      if (WRITE_VERBS.test(s)) {
+        const dirTokens = s.match(/(?:\.{1,2}[\\/])?[\w.\-]+(?:[\\/][\w.\-]+)*/g) || [];
+        for (const raw of dirTokens) {
+          if (/^(?:e10-cli|node|python|git|cp|mv|rm|sed|perl|tar|ln)$/i.test(raw)) continue;
+          const abs = toAbs(raw);
+          if (!abs || !isInProject(abs)) continue;
+          const contained = dirContainsProtected(abs);
+          if (contained && !allowedPaths.includes(normPath(abs))) return contained;
+        }
       }
     }
     return null;
@@ -346,10 +423,23 @@ export function createGate(projectRoot) {
 
   /** 供 Pi tool_call 事件调用；返回 undefined 表示放行，返回 {block:true,reason} 表示阻断 */
   function evaluateToolCall(toolName, input = {}) {
+    const gov = checkGovernance();
+    if (!gov.ok) {
+      return {
+        block: true,
+        reason: `[E10 闸门 ${GATE_VERSION}] 全局 fail-closed：治理锚点校验失败，漂移文件 ${gov.drift.join(", ")}。请在终端执行 npm run seal 核对并确认版本后重启 Pi（禁止由模型自行重签）。`,
+      };
+    }
     const state = loadState();
 
-    if (toolName === "write" || toolName === "edit") {
-      const p = toAbs(input.path);
+    // 只读语义工具直接放行，不参与写路径判定
+    if (/^(?:read|get|view|list|cat|search|grep|find|inspect)/i.test(toolName)) return undefined;
+
+    // 泛化路径保护：任何带 path / filePath 等参数的工具都不得改写受保护文件
+    for (const key of ["path", "filePath", "file_path", "target_path", "target"]) {
+      const v = input?.[key];
+      if (typeof v !== "string") continue;
+      const p = toAbs(v);
       const hit = p && protectedTarget(p);
       if (hit) {
         return {
@@ -362,7 +452,6 @@ export function createGate(projectRoot) {
         const c = checkClarification(state);
         if (!c.ok) return { block: true, reason: `[E10 闸门 ${GATE_VERSION}] 已阻断：写 spec 前必须完成澄清确认。` + c.reason };
       }
-      return undefined;
     }
 
     if (toolName !== "bash" && toolName !== "powershell") return undefined;
@@ -469,8 +558,10 @@ export function createGate(projectRoot) {
     const c = checkClarification(s);
     let traceCount = 0;
     try { traceCount = readFileSync(TRACE, "utf8").trim().split("\n").filter(Boolean).length; } catch { /* noop */ }
+    const gov = checkGovernance();
     return {
       version: GATE_VERSION,
+      governance: gov,
       epoch: s.epoch,
       clarification: c.ok
         ? { ok: true, requirementsHash: c.reqHash.short, inferredCount: c.inferred.length }
@@ -484,8 +575,60 @@ export function createGate(projectRoot) {
     };
   }
 
+  /** 人类命令：/e10-init —— 把 v5 兼容态固化为生产状态机（不递增 epoch） */
+  function init() {
+    if (existsSync(STATE)) {
+      const s = loadState();
+      return { ok: true, initialized: false, epoch: s.epoch, stateFile: STATE };
+    }
+    const s = loadState();
+    saveState(s);
+    return { ok: true, initialized: true, epoch: s.epoch, stateFile: STATE };
+  }
+
+  /** 人类命令：/e10-doctor —— 生产自检（治理锚点 / 认证 / 状态机 / 审计链） */
+  function doctor() {
+    const issues = [];
+    const gov = checkGovernance();
+    if (!gov.ok) issues.push("治理锚点漂移：" + gov.drift.join(", "));
+    const authFile = resolve(homedir(), ".e10-cli/profiles/eteams/auth");
+    const authOk = existsSync(authFile);
+    if (!authOk) issues.push("缺少 E10 认证文件：" + authFile);
+    const s = loadState();
+    const c = checkClarification(s);
+    if (!c.ok) issues.push("澄清未确认：" + c.reason);
+    if (s.approval && (s.approval.epoch !== s.epoch || s.approval.requirementsSha256 !== s.clarification?.requirementsSha256)) {
+      issues.push("批准书与当前 epoch/需求指纹脱节，请重新 /e10-approve");
+    }
+    let traceCount = 0;
+    let traceChainOk = true;
+    try {
+      const lines = readFileSync(TRACE, "utf8").trim().split("\n").filter(Boolean);
+      traceCount = lines.length;
+      lines.forEach((l, idx) => {
+        const j = JSON.parse(l);
+        if (typeof j.seq === "number" && j.seq !== idx + 1) traceChainOk = false;
+      });
+    } catch { traceChainOk = traceCount === 0; }
+    if (!traceChainOk) issues.push("trace.jsonl 的 seq 不连续，可能存在手工篡改");
+    return {
+      ready: issues.length === 0,
+      version: GATE_VERSION,
+      sealed: gov.sealed,
+      governanceOk: gov.ok,
+      authOk,
+      statePersisted: existsSync(STATE),
+      epoch: s.epoch,
+      clarificationOk: c.ok,
+      approvalFresh: Boolean(s.approval && s.approval.epoch === s.epoch && s.approval.requirementsSha256 === s.clarification?.requirementsSha256),
+      traceCount,
+      traceChainOk,
+      issues,
+    };
+  }
+
   return {
-    GATE_VERSION, ROOT, REQ, CLARIFIED, APPROVED, STATE, TRACE,
-    loadState, checkClarification, evaluateToolCall, clarify, approve, status,
+    GATE_VERSION, GOVERNANCE_FILES, ROOT, REQ, CLARIFIED, APPROVED, STATE, TRACE, ANCHOR,
+    loadState, checkClarification, checkGovernance, evaluateToolCall, clarify, approve, status, init, doctor,
   };
 }

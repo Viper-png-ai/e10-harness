@@ -1,14 +1,16 @@
 /**
- * E10 低代码搭建 Harness · v6.0.0 扩展入口
+ * E10 低代码搭建 Harness · v7.0.0 扩展入口
  *
  * 核心状态机见 ../e10-core.mjs（与 Pi 解耦，tests/gate.test.mjs 可直接回归测试）。
  * 运行：cd e10-harness && pi --no-extensions --extension ./.pi/extensions/e10-gate.ts
  *
  * 人类确认命令：
+ *   /e10-init               将兼容态固化为生产状态机（幂等）
  *   /e10-clarify            核对并确认 requirements.json（递增 epoch，旧批准自动失效）
  *   /e10-approve [plan路径]  确认 planHash / specHash / originHash 并绑定当前澄清
  *   /e10-gate               查看状态机、澄清与批准指纹
  *   /e10-trace              查看最近审计记录
+ *   /e10-doctor             生产自检：治理锚点 / 认证 / 状态机 / 审计链
  */
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { readFileSync } from "node:fs";
@@ -30,6 +32,16 @@ export default function (pi: ExtensionAPI) {
       notify(ctx, "E10 写操作被闸门拦下", "warning");
       return { block: true, reason: verdict.reason };
     }
+  });
+
+  pi.registerCommand("e10-init", {
+    description: "将兼容态固化为生产状态机（幂等，不递增 epoch）",
+    handler: async (_args, ctx) => {
+      const r = gate.init();
+      notify(ctx, r.initialized
+        ? `状态机已初始化 [epoch ${r.epoch}] → ${r.stateFile}`
+        : `状态机已存在 [epoch ${r.epoch}]，无需重复初始化`, "info");
+    },
   });
 
   pi.registerCommand("e10-clarify", {
@@ -67,7 +79,7 @@ export default function (pi: ExtensionAPI) {
       const s = gate.status();
       notify(
         ctx,
-        `E10 闸门 ${s.version} · epoch ${s.epoch}\n` +
+        `E10 闸门 ${s.version} · epoch ${s.epoch} · 治理锚点 ${s.governance.sealed ? (s.governance.ok ? "校验通过" : "漂移!") : "未封存"}\n` +
         `澄清: ${s.clarification.ok ? "已确认 (" + s.clarification.requirementsHash + ", " + s.clarification.inferredCount + " 项推断)" : "未确认（先执行 /e10-clarify）"}\n` +
         `已批准 plan: ${s.approval ? `${s.approval.planPath} (${s.approval.planHash.slice(0, 12)}..., ${s.approval.fresh ? "有效" : "已过期"})` : "无（先执行 /e10-approve [plan路径]）"}\n` +
         `审计: ${s.traceCount} 条 → ${s.traceFile}`,
@@ -89,6 +101,23 @@ export default function (pi: ExtensionAPI) {
       } catch {
         notify(ctx, "暂无审计记录", "info");
       }
+    },
+  });
+
+  pi.registerCommand("e10-doctor", {
+    description: "生产自检：治理锚点、认证、状态机、审计链",
+    handler: async (_args, ctx) => {
+      const d = gate.doctor();
+      const lines = [
+        `E10 生产自检 ${d.version}：${d.ready ? "READY" : "NEEDS ACTION"}`,
+        `治理锚点: ${d.sealed ? (d.governanceOk ? "封存且校验通过" : "漂移") : "未封存"}`,
+        `E10 认证: ${d.authOk ? "存在" : "缺失"}`,
+        `状态机: ${d.statePersisted ? "已落盘" : "兼容态（建议执行 /e10-init）"} · epoch ${d.epoch}`,
+        `澄清: ${d.clarificationOk ? "已确认" : "未确认"} · 批准: ${d.approvalFresh ? "有效" : "无/已过期"}`,
+        `审计链: ${d.traceCount} 条 · seq ${d.traceChainOk ? "连续" : "不连续"}`,
+      ];
+      if (d.issues.length) lines.push("待处理: " + d.issues.join("；"));
+      notify(ctx, lines.join("\n"), d.ready ? "info" : "warning");
     },
   });
 }

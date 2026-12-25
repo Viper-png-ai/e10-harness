@@ -1,0 +1,30 @@
+name: E10 Harness CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+jobs:
+  gate-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: 回归测试
+        run: npm test
+      - name: 治理锚点一致性校验
+        run: node -e '
+          const fs=require("fs"),crypto=require("crypto");
+          const a=JSON.parse(fs.readFileSync(".pi/governance.json","utf8"));
+          let bad=0;
+          for(const [rel,hash] of Object.entries(a.files)){
+            const cur=crypto.createHash("sha256").update(fs.readFileSync(rel)).digest("hex");
+            if(cur!==hash){console.error("DRIFT:",rel);bad++;}
+          }
+          if(bad){process.exit(1)}
+          console.log("governance anchor OK:",Object.keys(a.files).length,"files");
+        '

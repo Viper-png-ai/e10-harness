@@ -180,6 +180,84 @@ test("15 SKILL.md 与 v6.1 运行策略保持一致（防文档漂移）", () =>
   assert.ok(skill.includes("/e10-approve"));
 });
 
+test("16 v7 治理锚点漂移 → 全局 fail-closed", () => {
+  const root3 = mkdtempSync(join(tmpdir(), "e10-gate-gov-"));
+  mkdirSync(join(root3, "demo"), { recursive: true });
+  mkdirSync(join(root3, ".pi"), { recursive: true });
+  mkdirSync(join(root3, ".pi/extensions"), { recursive: true });
+  writeFileSync(join(root3, ".pi/e10-core.mjs"), "const GATE_VERSION='v7.0.0';\n");
+  writeFileSync(join(root3, ".pi/extensions/e10-gate.ts"), "export default function(){}\n");
+  writeFileSync(join(root3, ".pi/governance.json"), JSON.stringify({
+    schemaVersion: "e10.governance/v1", version: "v7.0.0",
+    files: {
+      ".pi/e10-core.mjs": createHash("sha256").update("const GATE_VERSION='v7.0.0';\n").digest("hex"),
+      ".pi/extensions/e10-gate.ts": createHash("sha256").update("export default function(){}\n").digest("hex"),
+    },
+  }));
+  const g3 = createGate(root3);
+  assert.equal(g3.checkGovernance().ok, true);
+  assert.equal(g3.evaluateToolCall("bash", { command: "cat demo/requirements.json" }), undefined);
+  // 模型篡改闸门核心代码
+  writeFileSync(join(root3, ".pi/e10-core.mjs"), "const GATE_VERSION='v7.0.0';//pwned\n");
+  assert.equal(g3.checkGovernance().ok, false);
+  assert.ok(g3.checkGovernance().drift.includes(".pi/e10-core.mjs"));
+  assert.ok(g3.evaluateToolCall("bash", { command: "cat demo/requirements.json" })?.block);
+  process.chdir(root);
+  rmSync(root3, { recursive: true, force: true });
+});
+
+test("17 治理文件（核心 / Skill / CI / seal）不得被模型改写", () => {
+  process.chdir(cwd0);
+  try {
+    const core = createGate(cwd0);
+    for (const p of ["write", "edit"]) {
+      assert.ok(core.evaluateToolCall(p, { path: ".pi/e10-core.mjs" })?.block);
+      assert.ok(core.evaluateToolCall(p, { path: ".pi/extensions/e10-gate.ts" })?.block);
+      assert.ok(core.evaluateToolCall(p, { path: ".pi/skills/e10-build/SKILL.md" })?.block);
+      assert.ok(core.evaluateToolCall(p, { path: "scripts/seal.mjs" })?.block);
+      assert.ok(core.evaluateToolCall(p, { path: ".github/workflows/ci.yml" })?.block);
+    }
+    assert.ok(core.evaluateToolCall("bash", { command: "node -e 'require(\"fs\").writeFileSync(\".pi/e10-core.mjs\",\"\")'" })?.block);
+  } finally {
+    process.chdir(root);
+  }
+});
+
+test("18 目录级覆盖防护：mv / rm -rf / cp -r 不得整体替换 demo 或 .pi", () => {
+  assert.ok(gate.evaluateToolCall("bash", { command: "mv demo demo_old" })?.block);
+  assert.ok(gate.evaluateToolCall("bash", { command: "rm -rf demo" })?.block);
+  assert.ok(gate.evaluateToolCall("bash", { command: "cp -r demo/_backup/. demo/" })?.block);
+  assert.ok(gate.evaluateToolCall("bash", { command: "mv .pi .pi_bak" })?.block);
+});
+
+test("19 泛化工具路径保护：未知工具带 path / filePath 同样拦截", () => {
+  assert.ok(gate.evaluateToolCall("patch_tool", { filePath: "demo/requirements.json" })?.block);
+  assert.ok(gate.evaluateToolCall("apply_patch", { path: ".pi/e10-state.json" })?.block);
+  assert.equal(gate.evaluateToolCall("read_tool", { path: "demo/requirements.json" }), undefined);
+});
+
+test("20 /e10-init 幂等与 /e10-doctor 自检结构", () => {
+  const g4root = mkdtempSync(join(tmpdir(), "e10-gate-init-"));
+  mkdirSync(join(g4root, "demo"), { recursive: true });
+  mkdirSync(join(g4root, ".pi"), { recursive: true });
+  const req = JSON.stringify(reqV1, null, 2) + "\n";
+  writeFileSync(join(g4root, "demo/requirements.json"), req);
+  writeFileSync(join(g4root, "demo/clarified-requirements.json"), JSON.stringify({
+    requirementsHash: h(req).slice(0, 16), requirementsSha256: h(req),
+    epoch: 1, inferred: reqV1.inferred,
+  }));
+  const g4 = createGate(g4root);
+  assert.equal(g4.init().initialized, true);
+  assert.equal(g4.init().initialized, false);
+  const d = g4.doctor();
+  assert.equal(d.statePersisted, true);
+  assert.equal(d.epoch, 1);
+  assert.equal(d.clarificationOk, true);
+  assert.equal(d.traceChainOk, true);
+  assert.equal(Array.isArray(d.issues), true);
+  rmSync(g4root, { recursive: true, force: true });
+});
+
 let i = 0;
 for (const [name, fn] of tests) {
   i++;
@@ -188,5 +266,5 @@ for (const [name, fn] of tests) {
 }
 process.chdir(cwd0);
 rmSync(root, { recursive: true, force: true });
-console.log(`\nE10 Gate v6 回归：${passed}/${tests.length} 通过，${failed} 失败`);
+console.log(`\nE10 Gate v7 回归：${passed}/${tests.length} 通过，${failed} 失败`);
 if (failed > 0) process.exit(1);
