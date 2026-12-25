@@ -10,3 +10,4 @@
 {"time":"2026-12-25T08:52:31.497Z","cmd":"e10-cli spec apply --plan @demo/clothing.plan.json --resume --concurrency 1","planHash":"082f27bd395bfc3de63bc63479cd932c001a4e504c7b0d9687bf0a0a8f06640c"}
 {"time":"2026-12-25T08:52:56.142Z","cmd":"e10-cli spec apply --plan @demo/clothing.plan.json --resume --concurrency 1","planHash":"082f27bd395bfc3de63bc63479cd932c001a4e504c7b0d9687bf0a0a8f06640c"}
 {"time":"2026-12-25T08:53:22.669Z","cmd":"e10-cli spec apply --plan @demo/clothing.plan.json --resume --concurrency 1","planHash":"082f27bd395bfc3de63bc63479cd932c001a4e504c7b0d9687bf0a0a8f06640c"}
+{"seq":13,"time":"2026-12-25T09:23:22.336Z","epoch":1,"requirementsHash":"accf47f4f1651078","planHash":"082f27bd395bfc3de63bc63479cd932c001a4e504c7b0d9687bf0a0a8f06640c","cmd":"e10-cli spec apply --plan @demo/clothing.plan.json --resume --concurrency 1","cmdHash":"49281ce0bb6a4892"}

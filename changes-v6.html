@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>v6.0.0 / v6.1.0 改动说明 · 状态机闸门与运行策略</title>
+<style>
+  :root { --bg:#f7f8fa; --card:#fff; --ink:#1f2329; --muted:#646a73; --line:#e5e6eb; --accent:#1f6feb; --ok:#1a7f37; --warn:#b35900; --code:#f2f4f7; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:32px 20px; background:var(--bg); color:var(--ink); font:15px/1.75 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif; }
+  main { max-width:1040px; margin:0 auto; }
+  h1 { font-size:26px; margin:0 0 6px; }
+  h2 { font-size:18px; margin:30px 0 12px; padding-bottom:8px; border-bottom:1px solid var(--line); }
+  h3 { font-size:15px; margin:18px 0 8px; }
+  .sub { color:var(--muted); margin:0 0 24px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px 22px; margin:14px 0; }
+  .card.callout { border-left:4px solid var(--accent); }
+  .card.good { border-left:4px solid var(--ok); }
+  code, pre { font-family:"Cascadia Code",Consolas,monospace; font-size:13px; }
+  code { background:var(--code); padding:2px 5px; border-radius:4px; }
+  pre { background:var(--code); border:1px solid var(--line); border-radius:8px; padding:14px 16px; overflow:auto; margin:10px 0; line-height:1.6; }
+  table { width:100%; border-collapse:collapse; margin:10px 0; }
+  th, td { border:1px solid var(--line); padding:9px 12px; text-align:left; vertical-align:top; }
+  th { background:var(--code); font-weight:600; }
+  .tag { display:inline-block; padding:1px 8px; border-radius:999px; font-size:12px; font-weight:600; }
+  .ok { background:#e6f4ea; color:var(--ok); }
+  .warn { background:#fff1e5; color:var(--warn); }
+  .blue { background:#e8f0fe; color:var(--accent); }
+  .muted { color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>v6.0.0 / v6.1.0：状态机闸门与运行策略</h1>
+  <p class="sub">2026-12-25 · 把第 5 版实测中发现的绕过路径与平台一致性问题系统性修掉</p>
+
+  <div class="card callout">
+    <strong>一句话</strong>：v5 靠「实时比对文件指纹」判断人有没有确认；v6 把「人确认过的事实」固化成<strong>全文哈希 + 单调递增 epoch 的权威状态机</strong>，并把批准书绑定到具体需求版本，从此替换文件、改需求继续用旧 plan、改施工单内容都过不了闸门。
+  </div>
+
+  <h2>一、版本总览</h2>
+  <table>
+    <tr><th>版本</th><th>主题</th><th>关闭 Issue</th><th>Release</th></tr>
+    <tr><td><code>v5.0.0</code></td><td>澄清前置 + 指纹闸门</td><td>—</td><td>已发布</td></tr>
+    <tr><td><code>v6.0.0</code></td><td>状态机重构、防绕过、命令解析加固</td><td><span class="tag ok">#1 P0 已关闭</span></td><td>已发布</td></tr>
+    <tr><td><code>v6.1.0</code></td><td>apply 运行策略、故障诊断、文档防漂移测试</td><td><span class="tag ok">#2 P1 已关闭</span></td><td>已发布</td></tr>
+  </table>
+
+  <h2>二、v6.0.0 · 修掉 #1 和 5 个顺带发现的缺口</h2>
+  <h3>为什么 v5 会被绕过</h3>
+  <p>v5 的 <code>checkClarification()</code> 每次工具调用都实时读 <code>demo/requirements.json</code> 算短哈希，而闸门只拦 <code>*.spec.json</code> 的写入。实测中模型被拦后自己把旧需求文件临时放回、跑通 <code>validate</code>、再还原——文件内容没丢，但澄清前置已被绕过。</p>
+  <p>顺着这条线审计，还发现 4 个隐患：改需求后旧 <code>approved-plan.json</code> 仍有效；模型可直接写 <code>*.plan.json</code> 自带假 planHash；<code>--out / --state</code> 可写项目外路径；<code>$(...)</code> 命令替换和直接调 <code>dist/index.js</code> 可绕开字符串检测。</p>
+
+  <h3>架构变化</h3>
+  <table>
+    <tr><th>文件</th><th>变化</th></tr>
+    <tr><td><code>.pi/e10-core.mjs</code><br><span class="muted">新增 · 核心状态机</span></td>
+      <td>与 Pi 解耦的纯逻辑：<code>createGate(projectRoot)</code> 提供 <code>evaluateToolCall / clarify / approve / status</code>。维护 <code>.pi/e10-state.json</code>（<code>epoch</code> + 需求全文 SHA-256 + 批准绑定），并兼容 v5 状态平滑迁移。</td></tr>
+    <tr><td><code>.pi/extensions/e10-gate.ts</code><br><span class="muted">重写为薄适配层</span></td>
+      <td>只负责把 <code>tool_call</code> 转给核心、注册 <code>/e10-clarify</code>、<code>/e10-approve</code>、<code>/e10-gate</code>、新增 <code>/e10-trace</code>。</td></tr>
+    <tr><td><code>tests/gate.test.mjs</code><br><span class="muted">新增 · 回归测试</span></td>
+      <td>隔离临时目录跑 15 个场景，不需要 Pi / 网络 / E10 租户。</td></tr>
+  </table>
+
+  <h3>五道防线</h3>
+  <table>
+    <tr><th>层</th><th>规则</th></tr>
+    <tr><td>层 A · 文件保护</td><td><code>requirements.json</code> / 澄清书 / 批准书 / <code>.pi/e10-state.json</code> / <code>trace.jsonl</code> / <code>*.plan.json</code> / state / snapshots 为绝对保护；<code>*.spec.json</code> 仅在澄清后可写。</td></tr>
+    <tr><td>层 B · bash 写检测</td><td>拦重定向、<code>cp</code>、<code>mv</code>、<code>node -e</code>、<code>git checkout</code> 等触及受保护路径的命令；纯只读命令放行。</td></tr>
+    <tr><td>层 C · 状态机</td><td><code>checkClarification()</code> 用需求全文 SHA-256 比对确认时快照；<code>/e10-clarify</code> 递增 epoch 并<strong>立即作废旧批准</strong>。</td></tr>
+    <tr><td>层 D · 批准绑定</td><td><code>apply</code> 要求 <code>epoch</code>、<code>requirementsSha256</code>、<code>planPath</code>、<code>planHash</code>、<code>specHash</code>、<code>originHash</code> 全部与批准书一致。</td></tr>
+    <tr><td>层 E · 解析加固</td><td>拆段检查 <code>&& || ; | 换行</code>；含 <code>e10-cli</code> 时禁 <code>$(...)</code> 与反引号；禁直接调 <code>dist/index.js</code>；<code>--out/--state/--snapshots</code> 限项目内。</td></tr>
+  </table>
+
+  <div class="card good">
+    <strong>增强审计</strong>：<code>trace.jsonl</code> 每行现在带 <code>seq / time / epoch / requirementsHash / planHash / cmd / cmdHash</code>，用 <code>/e10-trace</code> 查看最近 10 条。
+  </div>
+
+  <h2>三、v6.1.0 · 修掉 #2 与文档闭环</h2>
+  <p>服装店实测中，新建应用首次 <code>spec apply</code> 默认并发 4，连续 4 次撞平台写后读一致性（<code>share 存储</code>、<code>字段未创建成功，无法配置选项</code>、<code>写入后回读不到</code>），靠 <code>--resume --concurrency 1</code> 逐次推进才全绿。v6.1.0 把这条经验固化进工具与测试：</p>
+  <ul>
+    <li><code>e10-build/SKILL.md</code> 新增「apply 运行策略」：首次建应用一律 <code>--concurrency 1</code>，失败一律 <code>--resume --concurrency 1</code>，禁止改 spec / 重生成 plan / <code>--reset</code>。</li>
+    <li>新增 4 类常见报错的诊断表，区分「最终一致性短暂误判」与「应用未启用物理表」，避免靠猜乱改 <code>layoutType</code>。</li>
+    <li>新增保护清单与状态机说明；测试 #15 校验 SKILL 文本包含关键策略，防止文档与实现漂移。</li>
+  </ul>
+
+  <h2>四、验证结果</h2>
+  <pre>node tests/gate.test.mjs        → 15/15 通过，0 失败
+真实 Pi 加载 v6 扩展 → 合法 validate 放行 / e10-cli app delete 被拦
+真实 Pi 演练 --resume --concurrency 1 → applied 0 / noop 29 / failed 0 / skipped 0</pre>
+  <p class="muted">15 个用例覆盖：未澄清拦截、澄清后放行、<strong>替换需求文件再还原的真实攻击链</strong>、write/edit/bash 保护、状态脱节、篡改 plan、路径逃逸、命令替换注入、直接调 CLI 入口、v5 迁移、续跑策略与文档一致性。</p>
+
+  <h2>五、仍然的能力边界（不是 bug，是平台/CLI 边界）</h2>
+  <p>spec apply 覆盖应用、表单、白名单字段与选项、台账视图、全员可见权限。审批流节点、角色级细粒度权限、跨表联动、编号规则、菜单/发布/报表、AI 能力仍需单条命令或平台页面补；当前租户 AI 服务未开通，与 harness 无关。</p>
+</main>
+</body>
+</html>

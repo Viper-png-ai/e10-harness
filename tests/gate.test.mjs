@@ -160,6 +160,26 @@ test("13 v5 状态迁移兼容", () => {
   rmSync(root2, { recursive: true, force: true });
 });
 
+test("14 v6.1 运行策略：--concurrency 1 与 --resume 续跑放行并留痕", () => {
+  const before = gate.status().traceCount;
+  assert.equal(gate.evaluateToolCall("bash", {
+    command: "e10-cli spec apply --plan @demo/b.plan.json --concurrency 1",
+  }), undefined);
+  assert.equal(gate.evaluateToolCall("bash", {
+    command: "e10-cli spec apply --plan @demo/b.plan.json --resume --concurrency 1",
+  }), undefined);
+  assert.equal(gate.status().traceCount, before + 2);
+});
+
+test("15 SKILL.md 与 v6.1 运行策略保持一致（防文档漂移）", () => {
+  const skill = readFileSync(resolve(cwd0, ".pi/skills/e10-build/SKILL.md"), "utf8");
+  assert.ok(skill.includes("--concurrency 1"));
+  assert.ok(skill.includes("--resume --concurrency 1"));
+  assert.ok(skill.includes("share 存储"));
+  assert.ok(skill.includes("/e10-clarify"));
+  assert.ok(skill.includes("/e10-approve"));
+});
+
 let i = 0;
 for (const [name, fn] of tests) {
   i++;
