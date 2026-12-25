@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>实战第一步：把合同演示脚本喂给 harness</title>
+<style>
+  :root { --bg:#f7f8fa; --card:#fff; --ink:#1f2329; --muted:#646a73; --line:#e5e6eb; --accent:#1f6feb; --ok:#1a7f37; --warn:#b35900; --code:#f2f4f7; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:30px 20px; background:var(--bg); color:var(--ink); font:15px/1.75 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif; }
+  main { max-width:960px; margin:0 auto; }
+  h1 { font-size:24px; margin:0 0 6px; }
+  h2 { font-size:17px; margin:28px 0 10px; padding-bottom:6px; border-bottom:1px solid var(--line); }
+  .sub { color:var(--muted); margin:0 0 20px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 20px; margin:12px 0; }
+  .warn-card { border-left:4px solid var(--warn); }
+  .ok-card { border-left:4px solid var(--ok); }
+  code { background:var(--code); padding:2px 5px; border-radius:4px; font-family:"Cascadia Code",Consolas,monospace; font-size:13px; }
+  table { width:100%; border-collapse:collapse; margin:10px 0; }
+  th, td { border:1px solid var(--line); padding:8px 11px; text-align:left; vertical-align:top; font-size:14px; }
+  th { background:var(--code); }
+  ul { margin:8px 0; padding-left:22px; }
+  .muted { color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>实战第一步：合同演示脚本 → 澄清文件</h1>
+  <p class="sub">2026-12-25 16:22 · 材料：eteams标准合同应用演示脚本 V2.0（417 段）</p>
+
+  <div class="card warn-card">
+    <strong>先说一个关键判断：这份脚本不是「搭建需求单」</strong>
+    <p style="margin:8px 0 0">它是<strong>泛微 eteams 标准合同应用（云商店【今承达-合同管理】）的售前演示脚本</strong>，讲的是「安装现成应用 → 怎么用 → 怎么可视化配置」，而不是「从零为客户建哪些表、哪些字段」。我还核对了 <code>e10-cli --help</code>，<strong>CLI 没有云商店安装命令</strong>。所以不能假装一键把整套合同应用搭出来。</p>
+  </div>
+
+  <h2>那 harness 第一步该干什么</h2>
+  <p>恰恰是这件事最能体现第 5 版的价值：<strong>把「材料里有信息」和「信息足够动手」分开</strong>。我按 Skill 第 1 步把它拆成 <code>confirmed</code>（脚本原文确证）与 <code>inferred</code>（必须人拍板）两栏，落盘到 <code>e10-harness\demo\requirements.json</code>，然后停在这里。</p>
+
+  <table>
+    <tr><th>confirmed：脚本明确写了什么</th><th>数量 / 内容</th></tr>
+    <tr><td>基础数据</td><td>我方签约主体库、客户签约主体库、供应商签约主体库、产品清单、开票内容</td></tr>
+    <tr><td>合同类型</td><td>销售合同（收入）、采购合同（支出）、协议合同（无收支）</td></tr>
+    <tr><td>销售合同提及字段</td><td>合同编号、二级分类、生效日期、关联框架协议、我方/对方主体、闭口/开口价款、支付方式、款项明细、产品、模板套用、用印类型/份数/顺序、双签扫描件等</td></tr>
+    <tr><td>流程 / 台账 / 角色</td><td>9 条流程、8 类台账、6 个预制角色（用印管理员/财务/法务/出纳/领导/台账管理员）</td></tr>
+    <tr><td>明确不在 spec 能力内</td><td>云商店安装、模板套用、条款/风险/模板库、电子签、智能助手、卡片 tab 与按钮权限、报表与移动端页面设计</td></tr>
+  </table>
+
+  <h2>inferred：10 项必须先由你拍板</h2>
+  <ol>
+    <li><code>buildScope</code>：复刻整套，还是只搭一个最小可用子集？</li>
+    <li><code>app.name</code> / <code>app.description</code>：新建应用叫什么（脚本里的名字是云商店应用名）</li>
+    <li><code>forms.selected</code>：十几张表先建哪几张？</li>
+    <li><code>form.layout</code>：FLOW / EXCEL，款项明细是否做明细表</li>
+    <li><code>fields.completeList</code>：脚本只口述部分字段，完整字段表、类型、dataKey 都没有</li>
+    <li><code>views.selected</code>：做哪些台账视图、显示哪些字段</li>
+    <li><code>permission.allowEveryone</code>：全员可见还是按 6 角色分权</li>
+    <li><code>workflows.selected</code>：9 条流程无节点/审批人/出口条件，本轮建不建</li>
+    <li><code>numberingRule</code>：合同编号生成规则与节点</li>
+  </ol>
+
+  <div class="card ok-card">
+    <strong>老师给的最小起步建议</strong>：第一版只搭「我方签约主体库 + 销售合同主表（FLOW，取脚本明确提到的核心字段）+ 销售合同台账视图 + allowEveryone」，跑通 <code>validate → plan --strict</code>，再逐步加采购/协议和流程。这样一份 spec 能一次过，也不会把客户环境写乱。
+  </div>
+
+  <h2>本轮文件变动</h2>
+  <table>
+    <tr><th>文件</th><th>说明</th></tr>
+    <tr><td><code>e10-harness\demo\requirements.json</code></td><td><strong>已覆盖</strong>为合同脚本的澄清文件（confirmed + 10 条 inferred）</td></tr>
+    <tr><td><code>e10-harness\demo\complaint-requirements.json</code></td><td>上一轮「客户投诉管理」澄清文件已备份到这里</td></tr>
+    <tr><td><code>e10-harness\demo\clarified-requirements.json</code></td><td>未动；因 requirements.json 变更，其指纹自动过期，<strong>两道澄清锁已重新上锁</strong></td></tr>
+  </table>
+  <p>实测：<code>/e10-gate</code> 显示「澄清: 未确认」；模型写 spec 与跑 validate 均被拦，提示「requirements.json 已被改动，请重新执行 /e10-clarify」。这正是换需求时必须重新确认的确定性行为。</p>
+
+  <h2>下一步</h2>
+  <p>你先拍板上面 10 项（或直接采纳最小起步建议），把 <code>inferred.value</code> 填实，敲 <code>/e10-clarify</code>，再让 Pi 编译第一版 spec。本轮没有编译 spec、没有跑 validate/plan、没有动线上。</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,66 @@
+{
+  "requirementsHash": "5e25af167f2aeb7a",
+  "inferred": [
+    {
+      "field": "app.name",
+      "value": "客户投诉管理",
+      "why": "客户只说“客服用的应用”，已由用户拍板确认"
+    },
+    {
+      "field": "app.description",
+      "value": "客服用于登记客户投诉，支持全员协同处理",
+      "why": "客户未给出描述文案，已由用户拍板确认"
+    },
+    {
+      "field": "form.name",
+      "value": "客户投诉登记",
+      "why": "客户未明确表单名称，已由用户拍板确认"
+    },
+    {
+      "field": "form.layout",
+      "value": "FLOW",
+      "why": "客户未说明布局，已由用户拍板确认 FLOW"
+    },
+    {
+      "field": "field.投诉标题.dataKey",
+      "value": "tsbt",
+      "why": "客户未给出落库列名，已由用户拍板确认"
+    },
+    {
+      "field": "field.投诉类型.dataKey",
+      "value": "tslx",
+      "why": "客户未给出落库列名，已由用户拍板确认"
+    },
+    {
+      "field": "field.投诉类型.componentKey",
+      "value": "Select",
+      "why": "客户未说明下拉或单选，已由用户拍板确认 Select"
+    },
+    {
+      "field": "field.投诉等级.dataKey",
+      "value": "tsdj",
+      "why": "客户未给出落库列名，已由用户拍板确认"
+    },
+    {
+      "field": "field.投诉等级.componentKey",
+      "value": "Select",
+      "why": "客户未说明下拉或单选，已由用户拍板确认 Select"
+    },
+    {
+      "field": "field.负责客服.dataKey",
+      "value": "fzkf",
+      "why": "客户未给出落库列名，已由用户拍板确认"
+    },
+    {
+      "field": "field.发生日期.dataKey",
+      "value": "fsrq",
+      "why": "客户未给出落库列名，已由用户拍板确认"
+    },
+    {
+      "field": "field.处理说明.dataKey",
+      "value": "clsm",
+      "why": "客户未给出落库列名，已由用户拍板确认"
+    }
+  ],
+  "confirmedAt": "2026-12-25T08:10:20.525Z"
+}

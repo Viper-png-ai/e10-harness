@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>三份合同演示脚本：能搭什么 &amp; AI 为什么用不了</title>
+<style>
+  :root{--bg:#f7f8fa;--card:#fff;--line:#e5e7eb;--text:#1f2937;--muted:#6b7280;--accent:#2563eb;--warn:#d97706;--ok:#059669}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:15px/1.7 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  .wrap{max-width:1000px;margin:0 auto;padding:32px 20px 60px}
+  h1{font-size:25px;margin:0 0 6px}
+  .sub{color:var(--muted);margin:0 0 22px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 24px;margin:0 0 18px}
+  h2{font-size:18px;margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:#f3f4f6;font-weight:600}
+  code{background:#f3f4f6;padding:2px 6px;border-radius:4px;font:13px/1.4 Consolas,Monaco,monospace;word-break:break-all}
+  .tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600}
+  .ok{background:#d1fae5;color:#065f46}.warn{background:#fef3c7;color:#92400e}.blue{background:#dbeafe;color:#1e40af}.red{background:#fee2e2;color:#991b1b}
+  .note{border-left:3px solid var(--warn);background:#fffbeb;padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0}
+  .quote{border-left:3px solid var(--accent);background:#eff6ff;padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0}
+  ul,ol{margin:6px 0;padding-left:22px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>三份合同演示脚本：能搭什么 &amp; AI 为什么用不了</h1>
+  <p class="sub">2026-12-25 16:32 · 脚本全文已提取到 <code>e10-harness\reference-scripts\</code></p>
+
+  <div class="card">
+    <h2>一、这三份文件的真实性质</h2>
+    <table>
+      <tr><th>文件</th><th>性质</th><th>核心内容</th></tr>
+      <tr><td>02 标准合同应用演示脚本 V2.0</td><td>售前演示讲解稿</td><td>云商店安装今承达 → 5 类基础数据 → 销售/采购/协议全流程演示 → 个性化配置 → 拓展组件</td></tr>
+      <tr><td>03 智能合同审查助手 V2.4</td><td>售前演示讲解稿</td><td>上传合同文件 → AI 风险点/资信/摘要/要素抽取/内控/法审/纠错/比对/电子签/台账</td></tr>
+      <tr><td>04 标准合同智能场景 V2.3</td><td>售前演示讲解稿</td><td>起草、文本审阅、审批、签署、履行 5 个环节融入 AI 能力的串讲</td></tr>
+    </table>
+    <div class="note"><strong>关键结论</strong>：它们是<strong>「怎么演示一个已经装好的成品」</strong>，不是「从零搭出哪些表、字段、流程」的需求单。三份脚本合计 453 段、约 2.3 万字，没有一张新表的字段清单。真正涉及配置的是 02 的第 180–207 行（角色权限、合同类型、卡片、流程、编号、页面、菜单、移动端设置）。</div>
+  </div>
+
+  <div class="card">
+    <h2>二、对照脚本，现在实际能做什么</h2>
+    <table>
+      <tr><th>脚本步骤</th><th>CLI 能否落地</th><th>对应命令 / 说明</th></tr>
+      <tr><td>云商店安装今承达、初始化角色</td><td><span class="tag red">不需再做</span></td><td>已安装：<code>appId 1348289151746768908</code>，39 表单 / 84 菜单 / 21 流程</td></tr>
+      <tr><td>维护 5 类基础数据（我方/客户/供应商签约主体、产品清单、开票内容）</td><td><span class="tag ok">可做</span></td><td><code>e10-cli form data add &lt;objId&gt; 1348289151746768908 '&lt;json&gt;'</code>，属于业务数据写入，不改成品结构</td></tr>
+      <tr><td>角色权限配置（6 个预置角色）</td><td><span class="tag ok">部分可做</span></td><td><code>role</code> / <code>app manager</code> / <code>form permission</code> / <code>menu permission</code></td></tr>
+      <tr><td>合同类型设置</td><td><span class="tag blue">数据层可做</span></td><td>改「合同类型设置」表单数据；前台设置页本身不在 CLI</td></tr>
+      <tr><td>卡片设置 / 表单设置 / 关联设置 / 按钮设置</td><td><span class="tag warn">受 readOnly 限制</span></td><td>今承达 <code>readOnly=true</code>；改成品结构前需小范围验证平台是否允许</td></tr>
+      <tr><td>流程设置（流程节点、出口、编号）</td><td><span class="tag ok">可做</span></td><td><code>workflow nodes / add-node / link-list / save-condition / advanced</code></td></tr>
+      <tr><td>菜单设置 / 页面设置</td><td><span class="tag ok">部分可做</span></td><td><code>menu list / add / order / permission</code>、<code>page</code>、<code>designer</code></td></tr>
+      <tr><td>AI 审查助手、电子签、工商资信、模板库、条款库、风险库</td><td><span class="tag red">CLI 无能力</span></td><td>脚本第 208–218 行明确列为「拓展能力，联系服务顾问」</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>三、为什么你老是用不了 AI 相关的东西</h2>
+    <p><strong>不是 harness 的问题，也不是没装今承达</strong>，而是三层原因叠加：</p>
+    <ol>
+      <li><strong>脚本把演示环境和你的租户混在一起说了。</strong> 03 第 43 行写着「为了方便大家体验，我们已经<strong>提前安装注册好了</strong>」；02 第 208–218 行则把「合同智能助手、电子签、工商资信、关键词、条款库、风险库」明确归为<strong>拓展能力</strong>，并写「如果需要以上功能，您可以联系您的 eteams 服务顾问」。也就是说官方演示租户预装了 AI 组件，不是注册就有。</li>
+      <li><strong>配置表有，≠ 模型服务开通。</strong> 实测 `合同基础数据包` 里 AI 相关表确实有预置数据：<code>助手后台配置</code> 2 条（默认 / 智能起草）、<code>合同ai智能助手配置表</code> 32 条（Chat、Summary、Review、Extract、Control、Credit、Compare… 均「启用」）。但这些只是<strong>功能开关与提示词配置</strong>，背后需要 eteams 云平台的 AI 大模型服务授权/点数。CLI 里没有任何调用 AI 服务的命令，也管不了模型授权。</li>
+      <li><strong>演示用的内控规则在你租户里是空的。</strong> <code>内控规则设置表</code>（<code>1352394088092229835</code>）实测 <strong>0 条数据</strong>；而 03 脚本里演示的「首付款不超过 40%」等 13 条规则是演示环境预置的。没有上传自定义规则，AI 内控审查自然没有可依据的内容。</li>
+    </ol>
+    <div class="quote"><strong>怎么确认/解决</strong>：在 eteams 前台「合同管理 → 合同设置 / 智能助手」看是否提示「未开通 / 需购买点数 / 联系顾问」；AI 组件与模型额度属于平台侧账号开通，CLI 和自研 harness 都<strong>无法凭空变出来</strong>。管理员开通后，再把公司的内控规则文件上传到「内控规则设置表」，AI 内控才能真正跑起来。</div>
+  </div>
+
+  <div class="card">
+    <h2>四、本轮文件变动</h2>
+    <ul>
+      <li>新增 <code>e10-harness\reference-scripts\02-standard-contract.txt</code>、<code>03-ai-review.txt</code>、<code>04-ai-scenarios.txt</code>（三份脚本文本提取，方便检索）</li>
+      <li>新增本说明页 <code>e10-harness\scripts-analysis.html</code></li>
+      <li><span class="tag ok">未修改任何线上数据 / 未改 harness 代码</span></li>
+    </ul>
+  </div>
+</div>
+</body>
+</html>

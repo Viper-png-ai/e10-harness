@@ -1,0 +1,497 @@
+{
+  "schemaVersion": "e10.plan/v1",
+  "specSchemaVersion": "e10.app-spec/v1",
+  "spec": {
+    "schemaVersion": "e10.app-spec/v1",
+    "app": {
+      "key": "complaint",
+      "name": "客户投诉管理",
+      "description": "客服用于登记客户投诉，支持全员协同处理"
+    },
+    "forms": [
+      {
+        "key": "complaint",
+        "name": "客户投诉登记",
+        "layoutType": "FLOW",
+        "allowEveryone": true,
+        "fields": [
+          {
+            "key": "title",
+            "componentKey": "Text",
+            "fieldName": "投诉标题",
+            "dataKey": "tsbt",
+            "required": true,
+            "refs": []
+          },
+          {
+            "key": "type",
+            "componentKey": "Select",
+            "fieldName": "投诉类型",
+            "dataKey": "tslx",
+            "options": [
+              {
+                "name": "产品质量",
+                "valueKey": 1
+              },
+              {
+                "name": "物流",
+                "valueKey": 2
+              },
+              {
+                "name": "服务态度",
+                "valueKey": 3
+              }
+            ],
+            "refs": []
+          },
+          {
+            "key": "level",
+            "componentKey": "Select",
+            "fieldName": "投诉等级",
+            "dataKey": "tsdj",
+            "options": [
+              {
+                "name": "A",
+                "valueKey": 1
+              },
+              {
+                "name": "B",
+                "valueKey": 2
+              },
+              {
+                "name": "C",
+                "valueKey": 3
+              }
+            ],
+            "refs": []
+          },
+          {
+            "key": "owner",
+            "componentKey": "Employee",
+            "fieldName": "负责客服",
+            "dataKey": "fzkf",
+            "refs": []
+          },
+          {
+            "key": "date",
+            "componentKey": "Date",
+            "fieldName": "发生日期",
+            "dataKey": "fsrq",
+            "refs": []
+          },
+          {
+            "key": "desc",
+            "componentKey": "TextArea",
+            "fieldName": "处理说明",
+            "dataKey": "clsm",
+            "refs": []
+          }
+        ],
+        "views": [
+          {
+            "key": "all",
+            "type": "tableView",
+            "name": "投诉台账",
+            "displayFields": [
+              "title",
+              "type",
+              "level",
+              "owner"
+            ],
+            "refs": []
+          }
+        ],
+        "permissions": [],
+        "refs": []
+      }
+    ],
+    "linkages": [],
+    "workflows": []
+  },
+  "specHash": "688dcc625e4e90c7bd2a51f030655e367641dd38913b234d74e6dc5329c2b400",
+  "origin": {
+    "baseUrl": "https://weapp.eteams.cn",
+    "environmentOrigin": "https://weapp.eteams.cn",
+    "tenantKeyHash": "e935f3c45cde50396423f880c586ae89cf2aa58ba254190dea6c449251823e4d"
+  },
+  "originHash": "2ec31ed249a138fecb9f85f22746d0d0b928b9e800828168f0f5609bb38d2694",
+  "resources": [
+    {
+      "id": "app:complaint",
+      "kind": "app",
+      "action": "create",
+      "dependsOn": [],
+      "key": "complaint",
+      "label": "客户投诉管理",
+      "target": {
+        "appId": null
+      },
+      "changes": [
+        {
+          "op": "create",
+          "summary": "新建应用「客户投诉管理」"
+        }
+      ],
+      "warnings": [],
+      "blockers": [],
+      "fingerprint": {
+        "before": "8789a34c1dae21abb1ba9f6e48bc1509a29a3d185fd78b6aff7be6b4fcf72614"
+      },
+      "readback": {
+        "kind": "app",
+        "expected": {
+          "exists": true,
+          "name": "客户投诉管理"
+        }
+      },
+      "destructive": false,
+      "writes": 1
+    },
+    {
+      "id": "form:complaint",
+      "kind": "form",
+      "action": "create",
+      "dependsOn": [
+        "app:complaint"
+      ],
+      "key": "complaint",
+      "label": "客户投诉登记",
+      "formKey": "complaint",
+      "target": {
+        "appId": "",
+        "objId": "",
+        "formId": ""
+      },
+      "changes": [
+        {
+          "op": "create",
+          "summary": "新建表单「客户投诉登记」（FLOW，6 个主字段）"
+        }
+      ],
+      "warnings": [],
+      "blockers": [],
+      "fingerprint": {
+        "before": "763b7d62e8c3cf8bb365b9710aad09590909063859ff953a667d2b55b8d97a19"
+      },
+      "readback": {
+        "kind": "form",
+        "expected": {
+          "exists": true,
+          "name": "客户投诉登记",
+          "layoutType": "FLOW"
+        }
+      },
+      "destructive": false,
+      "writes": 2
+    },
+    {
+      "id": "field:complaint/title",
+      "kind": "field",
+      "action": "create",
+      "dependsOn": [
+        "form:complaint"
+      ],
+      "key": "title",
+      "label": "投诉标题",
+      "formKey": "complaint",
+      "fieldKey": "title",
+      "target": {},
+      "changes": [
+        {
+          "op": "create",
+          "summary": "随表单整包创建字段「投诉标题」"
+        }
+      ],
+      "warnings": [],
+      "blockers": [],
+      "fingerprint": {
+        "before": "e39f603a5ebcff23859d200f9c9dc20f6c19d48aa185d09445bd42e31abcc3ff"
+      },
+      "readback": {
+        "kind": "field",
+        "expected": {
+          "exists": true,
+          "dataKey": "tsbt",
+          "fieldName": "投诉标题",
+          "componentKey": "Text"
+        }
+      },
+      "destructive": false,
+      "writes": 0,
+      "bundledBy": "form:complaint"
+    },
+    {
+      "id": "field:complaint/type",
+      "kind": "field",
+      "action": "create",
+      "dependsOn": [
+        "form:complaint"
+      ],
+      "key": "type",
+      "label": "投诉类型",
+      "formKey": "complaint",
+      "fieldKey": "type",
+      "target": {},
+      "changes": [
+        {
+          "op": "create",
+          "summary": "随表单整包创建字段「投诉类型」"
+        }
+      ],
+      "warnings": [],
+      "blockers": [],
+      "fingerprint": {
+        "before": "e39f603a5ebcff23859d200f9c9dc20f6c19d48aa185d09445bd42e31abcc3ff"
+      },
+      "readback": {
+        "kind": "field",
+        "expected": {
+          "exists": true,
+          "dataKey": "tslx",
+          "fieldName": "投诉类型",
+          "componentKey": "Select",
+          "options": [
+            {
+              "name": "产品质量",
+              "valueKey": 1
+            },
+            {
+              "name": "物流",
+              "valueKey": 2
+            },
+            {
+              "name": "服务态度",
+              "valueKey": 3
+            }
+          ]
+        }
+      },
+      "destructive": false,
+      "writes": 0,
+      "bundledBy": "form:complaint"
+    },
+    {
+      "id": "field:complaint/level",
+      "kind": "field",
+      "action": "create",
+      "dependsOn": [
+        "form:complaint"
+      ],
+      "key": "level",
+      "label": "投诉等级",
+      "formKey": "complaint",
+      "fieldKey": "level",
+      "target": {},
+      "changes": [
+        {
+          "op": "create",
+          "summary": "随表单整包创建字段「投诉等级」"
+        }
+      ],
+      "warnings": [],
+      "blockers": [],
+      "fingerprint": {
+        "before": "e39f603a5ebcff23859d200f9c9dc20f6c19d48aa185d09445bd42e31abcc3ff"
+      },
+      "readback": {
+        "kind": "field",
+        "expected": {
+          "exists": true,
+          "dataKey": "tsdj",
+          "fieldName": "投诉等级",
+          "componentKey": "Select",
+          "options": [
+            {
+              "name": "A",
+              "valueKey": 1
+            },
+            {
+              "name": "B",
+              "valueKey": 2
+            },
+            {
+              "name": "C",
+              "valueKey": 3
+            }
+          ]
+        }
+      },
+      "destructive": false,
+      "writes": 0,
+      "bundledBy": "form:complaint"
+    },
+    {
+      "id": "field:complaint/owner",
+      "kind": "field",
+      "action": "create",
+      "dependsOn": [
+        "form:complaint"
+      ],
+      "key": "owner",
+      "label": "负责客服",
+      "formKey": "complaint",
+      "fieldKey": "owner",
+      "target": {},
+      "changes": [
+        {
+          "op": "create",
+          "summary": "随表单整包创建字段「负责客服」"
+        }
+      ],
+      "warnings": [],
+      "blockers": [],
+      "fingerprint": {
+        "before": "e39f603a5ebcff23859d200f9c9dc20f6c19d48aa185d09445bd42e31abcc3ff"
+      },
+      "readback": {
+        "kind": "field",
+        "expected": {
+          "exists": true,
+          "dataKey": "fzkf",
+          "fieldName": "负责客服",
+          "componentKey": "Employee"
+        }
+      },
+      "destructive": false,
+      "writes": 0,
+      "bundledBy": "form:complaint"
+    },
+    {
+      "id": "field:complaint/date",
+      "kind": "field",
+      "action": "create",
+      "dependsOn": [
+        "form:complaint"
+      ],
+      "key": "date",
+      "label": "发生日期",
+      "formKey": "complaint",
+      "fieldKey": "date",
+      "target": {},
+      "changes": [
+        {
+          "op": "create",
+          "summary": "随表单整包创建字段「发生日期」"
+        }
+      ],
+      "warnings": [],
+      "blockers": [],
+      "fingerprint": {
+        "before": "e39f603a5ebcff23859d200f9c9dc20f6c19d48aa185d09445bd42e31abcc3ff"
+      },
+      "readback": {
+        "kind": "field",
+        "expected": {
+          "exists": true,
+          "dataKey": "fsrq",
+          "fieldName": "发生日期",
+          "componentKey": "Date"
+        }
+      },
+      "destructive": false,
+      "writes": 0,
+      "bundledBy": "form:complaint"
+    },
+    {
+      "id": "field:complaint/desc",
+      "kind": "field",
+      "action": "create",
+      "dependsOn": [
+        "form:complaint"
+      ],
+      "key": "desc",
+      "label": "处理说明",
+      "formKey": "complaint",
+      "fieldKey": "desc",
+      "target": {},
+      "changes": [
+        {
+          "op": "create",
+          "summary": "随表单整包创建字段「处理说明」"
+        }
+      ],
+      "warnings": [],
+      "blockers": [],
+      "fingerprint": {
+        "before": "e39f603a5ebcff23859d200f9c9dc20f6c19d48aa185d09445bd42e31abcc3ff"
+      },
+      "readback": {
+        "kind": "field",
+        "expected": {
+          "exists": true,
+          "dataKey": "clsm",
+          "fieldName": "处理说明",
+          "componentKey": "TextArea"
+        }
+      },
+      "destructive": false,
+      "writes": 0,
+      "bundledBy": "form:complaint"
+    },
+    {
+      "id": "view:complaint/all",
+      "kind": "view",
+      "action": "create",
+      "dependsOn": [
+        "form:complaint",
+        "field:complaint/title",
+        "field:complaint/type",
+        "field:complaint/level",
+        "field:complaint/owner"
+      ],
+      "key": "all",
+      "label": "投诉台账",
+      "formKey": "complaint",
+      "viewKey": "all",
+      "target": {},
+      "changes": [
+        {
+          "op": "create",
+          "summary": "新建台账视图「投诉台账」"
+        }
+      ],
+      "warnings": [],
+      "blockers": [],
+      "fingerprint": {
+        "before": "e39f603a5ebcff23859d200f9c9dc20f6c19d48aa185d09445bd42e31abcc3ff"
+      },
+      "readback": {
+        "kind": "view",
+        "expected": {
+          "exists": true,
+          "name": "投诉台账",
+          "type": "tableView"
+        }
+      },
+      "destructive": false,
+      "writes": 3
+    }
+  ],
+  "registry": {},
+  "impact": {
+    "creates": 9,
+    "adds": 0,
+    "noops": 0,
+    "blockers": 0,
+    "destroys": 0,
+    "destructive": false,
+    "formsCreated": [
+      "complaint"
+    ],
+    "existingFormsTouched": [],
+    "autoGrantsRemoved": [],
+    "writesEstimated": 6,
+    "byKind": {
+      "app": 1,
+      "form": 1,
+      "field": 6,
+      "view": 1
+    }
+  },
+  "canApply": true,
+  "blockers": [],
+  "mutationStarted": false,
+  "planHash": "aed7b3b205cb536b6653189051e648e3dd3dff60f773e3e4c83d2d61a6ef65e0",
+  "generatedAt": "2026-12-25T08:13:31.949Z",
+  "cliVersion": "1.8.24"
+}

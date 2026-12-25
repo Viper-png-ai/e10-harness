@@ -1,0 +1,73 @@
+{
+  "schemaVersion": "e10.app-spec/v1",
+  "app": {
+    "key": "complaint",
+    "name": "客户投诉管理",
+    "description": "客服用于登记客户投诉，支持全员协同处理"
+  },
+  "forms": [
+    {
+      "key": "complaint",
+      "name": "客户投诉登记",
+      "layoutType": "FLOW",
+      "allowEveryone": true,
+      "fields": [
+        {
+          "key": "title",
+          "componentKey": "Text",
+          "fieldName": "投诉标题",
+          "dataKey": "tsbt",
+          "required": true
+        },
+        {
+          "key": "type",
+          "componentKey": "Select",
+          "fieldName": "投诉类型",
+          "dataKey": "tslx",
+          "options": [
+            { "name": "产品质量", "valueKey": 1 },
+            { "name": "物流", "valueKey": 2 },
+            { "name": "服务态度", "valueKey": 3 }
+          ]
+        },
+        {
+          "key": "level",
+          "componentKey": "Select",
+          "fieldName": "投诉等级",
+          "dataKey": "tsdj",
+          "options": [
+            { "name": "A", "valueKey": 1 },
+            { "name": "B", "valueKey": 2 },
+            { "name": "C", "valueKey": 3 }
+          ]
+        },
+        {
+          "key": "owner",
+          "componentKey": "Employee",
+          "fieldName": "负责客服",
+          "dataKey": "fzkf"
+        },
+        {
+          "key": "date",
+          "componentKey": "Date",
+          "fieldName": "发生日期",
+          "dataKey": "fsrq"
+        },
+        {
+          "key": "desc",
+          "componentKey": "TextArea",
+          "fieldName": "处理说明",
+          "dataKey": "clsm"
+        }
+      ],
+      "views": [
+        {
+          "key": "all",
+          "type": "tableView",
+          "name": "投诉台账",
+          "displayFields": ["title", "type", "level", "owner"]
+        }
+      ]
+    }
+  ]
+}

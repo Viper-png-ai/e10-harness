@@ -1,0 +1,18 @@
+{
+  "schemaVersion": "e10.app-spec/v1",
+  "app": { "key": "demo-build", "name": "Harness体验应用", "description": "用于体验 spec validate/plan 的最小样例" },
+  "forms": [{
+    "key": "customer",
+    "name": "客户信息",
+    "layoutType": "FLOW",
+    "fields": [
+      { "key": "name", "componentKey": "Text", "fieldName": "客户名称", "dataKey": "khmc", "required": true },
+      { "key": "level", "componentKey": "Select", "fieldName": "客户等级", "dataKey": "khdj",
+        "options": [{ "name": "A", "valueKey": 1 }, { "name": "B", "valueKey": 2 }] },
+      { "key": "owner", "componentKey": "Employee", "fieldName": "负责人", "dataKey": "fzr" }
+    ],
+    "views": [
+      { "key": "all", "type": "tableView", "name": "客户台账", "displayFields": ["name", "level", "owner"] }
+    ]
+  }]
+}

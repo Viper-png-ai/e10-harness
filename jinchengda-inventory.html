@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>今承达-合同管理：真实盘点与接入方式</title>
+<style>
+  :root{--bg:#f7f8fa;--card:#fff;--line:#e5e7eb;--text:#1f2937;--muted:#6b7280;--accent:#2563eb;--ok:#059669;--warn:#d97706}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:15px/1.7 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  .wrap{max-width:980px;margin:0 auto;padding:32px 20px 60px}
+  h1{font-size:26px;margin:0 0 8px}
+  .sub{color:var(--muted);margin:0 0 24px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 24px;margin:0 0 18px}
+  h2{font-size:18px;margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  h3{font-size:15px;margin:16px 0 6px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:#f3f4f6;color:#374151;font-weight:600}
+  code{background:#f3f4f6;padding:2px 6px;border-radius:4px;font:13px/1.4 Consolas,Monaco,monospace;word-break:break-all}
+  pre{background:#111827;color:#e5e7eb;padding:14px 16px;border-radius:8px;overflow:auto;font:13px/1.5 Consolas,Monaco,monospace}
+  .tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600}
+  .ok{background:#d1fae5;color:#065f46}
+  .warn{background:#fef3c7;color:#92400e}
+  .blue{background:#dbeafe;color:#1e40af}
+  .note{border-left:3px solid var(--warn);background:#fffbeb;padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0}
+  .quote{border-left:3px solid var(--accent);background:#eff6ff;padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0}
+  ul{margin:6px 0;padding-left:22px}
+  li{margin:4px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>今承达-合同管理：真实盘点与接入方式</h1>
+  <p class="sub">2026-12-25 16:27 · 只读盘点，未修改任何业务数据或代码</p>
+
+  <div class="card">
+    <h2>一、结论：你是对的，今承达确实已安装</h2>
+    <p>上一轮我说「租户里没有今承达」是<strong>判断失误</strong>：我只看了 <code>e10-cli app list</code> 返回的 9 个应用，而云商店安装的授权应用<strong>不在该接口返回列表里</strong>。</p>
+    <table>
+      <tr><th>项</th><th>实测值</th></tr>
+      <tr><td>应用名称</td><td>合同管理（今承达-合同管理）</td></tr>
+      <tr><td>真实 appId</td><td><code>1348289151746768908</code></td></tr>
+      <tr><td>来源 / 属性</td><td><code>appFrom = import</code>、<code>appType = 2</code>（第三方企业应用）、有 <code>licenseCode</code>、<code>readOnly = true</code></td></tr>
+      <tr><td>表单</td><td><strong>39 个</strong>（销售/采购/协议合同管理、起草、变更/解除/关闭、开票收款付款、三类签约主体库、产品清单等）</td></tr>
+      <tr><td>菜单</td><td><strong>84 个</strong>（含 69 个嵌套）</td></tr>
+      <tr><td>流程</td><td><strong>21 个</strong>（销售/采购/协议合同起草、变更、解除、关闭、开票、收款认领、付款、供应商准入等）</td></tr>
+      <tr><td>示例：销售合同管理</td><td><code>objId = 1348289233449943097</code>，<code>formId = 1348289233449943247</code>，102 个主表字段 + 13 个明细字段</td></tr>
+    </table>
+    <div class="quote"><strong>怎么找到它的（值得记的一招）</strong>：<code>app list</code> 查不到 → 用 <code>e10-cli workflow search --name 合同</code> 找到「销售合同起草」→ <code>workflow info 1348289233449943075</code> 反查关联表单的「应用」字段 → 得到真实 appId → 再直接 <code>app read / form list / menu list</code> 全部可读。<br>后来核对：<code>app list --name 今承达</code> 返回 0，但 <code>app read 1348289151746768908</code> 完整返回。也就是说 <code>app list</code> 有过滤，不代表应用不存在。</div>
+  </div>
+
+  <div class="card">
+    <h2>二、关键约束：<span class="tag warn">readOnly = true</span></h2>
+    <p>今承达是云商店成品应用，平台标记为只读。这决定了 harness 的落点：</p>
+    <ul>
+      <li><strong>不能直接改它的成品表单/菜单</strong>（否则升级或授权校验会出问题，且大多数写命令会被平台拒绝）；</li>
+      <li><strong>能做的</strong>：在自有 ebuilder 应用里搭客户个性化扩展表，用 <code>Ebuilder</code> / <code>RelateBrowser</code> 字段关联今承达的现成表；或按客户要求做菜单/权限/台账等配置类增量（需先小范围验证平台是否允许）；</li>
+      <li><strong>底座数据包</strong>：另有 <code>合同基础数据包(勿动，勿删)</code>，appId <code>1352394079595413507</code>，62 张 <code>_v251</code> 预置表，同样是 <code>readOnly = true</code>，含公司主体表、合同类型设置、风险组件、智能助手配置等。</li>
+    </ul>
+    <div class="note">老师提醒：先把「客户要在今承达上搭什么」说具体（新增一张什么表？加什么字段？还是要挂在某个菜单下？），再决定用 spec 还是单条命令、落在哪个应用里。这一步猜不得。</div>
+  </div>
+
+  <div class="card">
+    <h2>三、接下来 harness 怎么用在这个真实场景</h2>
+    <p>现在我们已经有了真实的上下文，不再靠模型脑补 ID：</p>
+    <pre>今承达 appId  = 1348289151746768908
+销售合同管理   = 1348289233449943097 (uf_clm_recct_v717)
+销售合同起草   = 1348289233449943105 (uf_clm_recct_draft_v230)
+我方签约主体库 = 1348289233449943102 (uf_clm_our_party_v259)
+客户签约主体库 = 1348289233449943118 (uf_clm_client_v224)
+供应商主体库   = 1348289233449943093 (uf_clm_party_v259)
+产品清单       = 1348289233449943111 (uf_clm_inv_content_v228)
+销售合同起草流程 = 1348289233449943075</pre>
+    <p>链路仍然是第 5 版那套，只是上下文换成真实盘点结果：</p>
+    <ol>
+      <li>客户说清要搭的增量 → 落 <code>demo/requirements.json</code>（<code>confirmed</code> / <code>inferred</code> 两栏）并停下；</li>
+      <li>人拍板填实推断项 → 敲 <code>/e10-clarify</code> 锁指纹；</li>
+      <li>Pi 按 <code>e10-build</code> Skill 编译 spec → <code>validate</code> → <code>plan --strict</code>；</li>
+      <li>人敲 <code>/e10-approve &lt;plan路径&gt;</code> → 闸门放行 <code>spec apply</code> 并写 <code>trace.jsonl</code>。</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>四、本轮文件变动</h2>
+    <p><span class="tag ok">无代码 / 无线上改动</span> 全部为只读命令。仅新增本说明页：</p>
+    <ul><li><code>C:\Users\Administrator\WorkBuddy\2026-12-25-11-07-04\e10-harness\jinchengda-inventory.html</code></li></ul>
+    <p>此前 <code>demo/requirements.json</code> 仍是合同演示脚本的澄清文件（10 项待确认），未覆盖、未确认。</p>
+  </div>
+</div>
+</body>
+</html>

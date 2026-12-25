@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 5 版：澄清前置 · 改动说明</title>
+<style>
+  :root { --bg:#f7f8fa; --card:#fff; --ink:#1f2329; --muted:#646a73; --line:#e5e6eb; --accent:#1f6feb; --ok:#1a7f37; --warn:#b35900; --code:#f2f4f7; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:32px 20px; background:var(--bg); color:var(--ink); font:15px/1.75 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif; }
+  main { max-width:960px; margin:0 auto; }
+  h1 { font-size:26px; margin:0 0 6px; }
+  h2 { font-size:18px; margin:30px 0 12px; padding-bottom:8px; border-bottom:1px solid var(--line); }
+  .sub { color:var(--muted); margin:0 0 24px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px 22px; margin:14px 0; }
+  code, pre { font-family:"Cascadia Code",Consolas,monospace; font-size:13px; }
+  code { background:var(--code); padding:2px 5px; border-radius:4px; }
+  pre { background:var(--code); border:1px solid var(--line); border-radius:8px; padding:14px 16px; overflow:auto; margin:10px 0; }
+  table { width:100%; border-collapse:collapse; margin:10px 0; }
+  th, td { border:1px solid var(--line); padding:9px 12px; text-align:left; vertical-align:top; }
+  th { background:var(--code); font-weight:600; }
+  .tag { display:inline-block; padding:1px 8px; border-radius:999px; font-size:12px; font-weight:600; }
+  .ok { background:#e6f4ea; color:var(--ok); }
+  .warn { background:#fff1e5; color:var(--warn); }
+  .blue { background:#e8f0fe; color:var(--accent); }
+  .flow { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:14px 0; }
+  .step { background:#fff; border:1px solid var(--line); border-radius:8px; padding:8px 12px; font-size:13px; }
+  .step.human { border-color:var(--accent); background:#e8f0fe; }
+  .arrow { color:var(--muted); }
+  .muted { color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>第 5 版：澄清前置，不让模型自己猜</h1>
+  <p class="sub">2026-12-25 · 基于第 4 版实测中「模型跳过第 1 步、自行推断 6 项」的真实失效点</p>
+
+  <div class="card">
+    <strong>一句话改动</strong>：把「先澄清」从 <em>提示词里的叮嘱</em> 升级成 <em>代码级强制闸门</em>——没有人类确认过的 <code>requirements.json</code>，模型既写不出 <code>*.spec.json</code>，也过不了 <code>spec validate / plan</code>。
+  </div>
+
+  <h2>改了哪两个文件</h2>
+  <table>
+    <tr><th>文件</th><th>改动</th></tr>
+    <tr>
+      <td><code>e10-harness\.pi\extensions\e10-gate.ts</code><br><span class="muted">第 4 版 → 第 5 版</span></td>
+      <td>新增 <code>checkClarification()</code> 与两道拦截（层 A / 层 B）、<code>/e10-clarify</code> 人确认命令；<code>/e10-gate</code> 增加澄清状态显示。原有只读白名单、plan 指纹确认、trace 留痕全部保留。</td>
+    </tr>
+    <tr>
+      <td><code>e10-harness\.pi\skills\e10-build\SKILL.md</code></td>
+      <td>工作流第 1 步改为「澄清前置」：必须落盘 <code>demo/requirements.json</code>（<code>confirmed</code> / <code>inferred</code> 两栏）并立即停下，等人执行 <code>/e10-clarify</code> 后才允许编译 spec。</td>
+    </tr>
+  </table>
+
+  <h2>为什么必须做成代码，而不是只写进 Skill</h2>
+  <div class="card">
+    上一轮实测里，Skill 第 1 步明明写着「禁止脑补」，DeepSeek 仍然直接猜了 <strong>6 项</strong>：应用名、FLOW 布局、<code>dataKey</code> 拼音首字母、选项 <code>valueKey</code>、单选类型……并一次性生成了 spec。
+    <p style="margin:8px 0 0">原因很简单：<strong>弱模型不擅长遵守「自我约束」，但绕不过代码里的闸门</strong>。所以把「你该先澄清」变成「你不澄清就根本执行不下去」，这正是 harness 相对提示词工程的核心价值。</p>
+  </div>
+
+  <h2>新的完整链路</h2>
+  <div class="flow">
+    <span class="step">客户需求</span><span class="arrow">→</span>
+    <span class="step">模型写 <code>requirements.json</code><br><span class="muted">confirmed / inferred 两栏</span></span><span class="arrow">→</span>
+    <span class="step human">人执行 <code>/e10-clarify</code><br><span class="muted">核对推断 + 记录指纹</span></span><span class="arrow">→</span>
+    <span class="step">模型写 <code>app.spec.json</code></span><span class="arrow">→</span>
+    <span class="step">validate / plan --strict</span><span class="arrow">→</span>
+    <span class="step human">人执行 <code>/e10-approve</code></span><span class="arrow">→</span>
+    <span class="step">闸门放行 apply + trace</span>
+  </div>
+
+  <h2>两道锁具体拦什么</h2>
+  <table>
+    <tr><th>层</th><th>触发条件</th><th>放行依据</th></tr>
+    <tr>
+      <td><span class="tag blue">层 A</span></td>
+      <td>模型用 <code>write</code> / <code>edit</code> 工具写任意 <code>*.spec.json</code></td>
+      <td rowspan="2"><code>demo/clarified-requirements.json</code> 存在，且其中的 <code>requirementsHash</code> 与当前 <code>demo/requirements.json</code> 的 SHA-256 前 16 位一致。澄清文件一改就自动失效，必须重新 <code>/e10-clarify</code>。</td>
+    </tr>
+    <tr>
+      <td><span class="tag blue">层 B</span></td>
+      <td>命令里出现 <code>e10-cli spec validate</code> 或 <code>spec plan</code>（不管 spec 是用什么方式写出来的）</td>
+    </tr>
+  </table>
+  <div class="card">
+    <strong>为什么是两道而不是一道</strong>：只拦 <code>write</code> 工具，模型还能用 bash 的 <code>cat &gt;</code> 写文件；只拦 validate，模型可能先写出一份未澄清的 spec 放那儿。两道合起来，无论它走哪条路，没有人类确认都到不了下一步。
+    <p style="margin:8px 0 0"><code>/e10-clarify</code> 还会把每条 <code>inferred</code> 推断项原文列在通知里，让你当场核对，并校验 JSON 结构（<code>schemaVersion</code>、<code>confirmed</code> 是对象、<code>inferred</code> 每项含 <code>field/value/why</code>）。</p>
+  </div>
+
+  <h2>实测结果（全部通过）</h2>
+  <table>
+    <tr><th>场景</th><th>结果</th></tr>
+    <tr><td>未澄清时 write <code>*.spec.json</code> / 跑 <code>spec validate</code></td><td><span class="tag warn">BLOCK</span> 并提示先输出 requirements.json</td></tr>
+    <tr><td><code>requirements.json</code> 结构不合格时执行 <code>/e10-clarify</code></td><td><span class="tag warn">报错拒绝</span>，不生成确认书</td></tr>
+    <tr><td>结构合格 → <code>/e10-clarify</code> → write / validate / plan</td><td><span class="tag ok">ALLOW</span>，通知列出全部推断项</td></tr>
+    <tr><td>改动 <code>requirements.json</code> 后再写 spec</td><td><span class="tag warn">BLOCK</span>（指纹过期，需重新确认）</td></tr>
+    <tr><td>回归第 4 版：复合只读放行、<code>app list &amp;&amp; app delete</code> 整条拦、错误 plan 拦、确认后 apply 放行并写 trace</td><td><span class="tag ok">全部保持</span></td></tr>
+  </table>
+  <p class="muted">说明：测试用的临时 <code>requirements.json</code> / <code>clarified-requirements.json</code> 已清理，模拟产生的 trace 行也已移除，没有留假记录。</p>
+
+  <h2>你现在怎么验</h2>
+  <pre>cd C:/Users/Administrator/WorkBuddy/2026-12-25-11-07-04/e10-harness
+pi --no-extensions --extension ./.pi/extensions/e10-gate.ts --skill ./.pi/skills/e10-build</pre>
+  <ol>
+    <li>敲 <code>/e10-gate</code> → 应显示「澄清: 未确认」。</li>
+    <li>输入 <code>/skill:e10-build 按 demo/requirement-sample.md 编译，但不许自己猜</code> → 这次它应该<strong>只输出 <code>demo/requirements.json</code> 就停下</strong>，列出推断项；如果它试图直接写 spec 或跑 validate，会被闸门拦下。</li>
+    <li>你核对 <code>inferred</code> 后敲 <code>/e10-clarify</code>，再让它继续编译。</li>
+  </ol>
+
+  <h2>本轮未动的东西</h2>
+  <p class="muted">没有改 <code>demo/complaint.spec.json</code>、<code>demo/complaint.plan.json</code>、<code>demo/approved-plan.json</code>；没有执行线上 <code>spec apply</code>；没有装新工具。</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,89 @@
+{
+  "schemaVersion": "e10.plan-state/v1",
+  "planHash": "bd3c84a82e35045b15a5ba3f248f4095e7f2439c9c8a7fe3607aca8a11d4e22a",
+  "specHash": "3899fb727d9295cee9907e9879a27f6000c540c613d525cfeb26c35d80ab426e",
+  "originHash": "2ec31ed249a138fecb9f85f22746d0d0b928b9e800828168f0f5609bb38d2694",
+  "registry": {
+    "app:demo-build": {
+      "kind": "app",
+      "platformId": "1352848766233632773",
+      "identity": "Harness体验应用",
+      "fingerprint": "ee8bcaa0c5a81e61c0440b8d4e9d312c52c443dcdec362ad6952667d5159edbd"
+    }
+  },
+  "items": {
+    "app:demo-build": {
+      "id": "app:demo-build",
+      "status": "applied",
+      "attempts": 1,
+      "writeAttempted": true,
+      "warnings": [],
+      "snapshot": {
+        "path": "C:\\Users\\Administrator\\WorkBuddy\\2026-12-25-11-07-04\\e10-harness\\demo\\forms.plan.snapshots\\app_demo-build.json",
+        "hash": "8789a34c1dae21abb1ba9f6e48bc1509a29a3d185fd78b6aff7be6b4fcf72614"
+      },
+      "startedAt": "2026-12-25T07:44:09.234Z",
+      "readback": {
+        "exists": true,
+        "id": "1352848766233632773"
+      },
+      "finishedAt": "2026-12-25T07:44:10.403Z"
+    },
+    "form:customer": {
+      "id": "form:customer",
+      "status": "failed",
+      "attempts": 1,
+      "writeAttempted": true,
+      "warnings": [],
+      "snapshot": {
+        "path": "C:\\Users\\Administrator\\WorkBuddy\\2026-12-25-11-07-04\\e10-harness\\demo\\forms.plan.snapshots\\form_customer.json",
+        "hash": "763b7d62e8c3cf8bb365b9710aad09590909063859ff953a667d2b55b8d97a19"
+      },
+      "startedAt": "2026-12-25T07:44:10.410Z",
+      "error": "表单「客户信息」落在 share 存储上；当前版本只支持物理表",
+      "finishedAt": "2026-12-25T07:44:11.097Z"
+    },
+    "field:customer/name": {
+      "id": "field:customer/name",
+      "status": "skipped",
+      "attempts": 0,
+      "writeAttempted": false,
+      "warnings": [],
+      "finishedAt": "2026-12-25T07:44:11.099Z"
+    },
+    "field:customer/level": {
+      "id": "field:customer/level",
+      "status": "skipped",
+      "attempts": 0,
+      "writeAttempted": false,
+      "warnings": [],
+      "finishedAt": "2026-12-25T07:44:11.101Z"
+    },
+    "field:customer/owner": {
+      "id": "field:customer/owner",
+      "status": "skipped",
+      "attempts": 0,
+      "writeAttempted": false,
+      "warnings": [],
+      "finishedAt": "2026-12-25T07:44:11.104Z"
+    },
+    "view:customer/all": {
+      "id": "view:customer/all",
+      "status": "skipped",
+      "attempts": 0,
+      "writeAttempted": false,
+      "warnings": [],
+      "finishedAt": "2026-12-25T07:44:11.106Z"
+    },
+    "permission:customer/auto-grant": {
+      "id": "permission:customer/auto-grant",
+      "status": "skipped",
+      "attempts": 0,
+      "writeAttempted": false,
+      "warnings": [],
+      "finishedAt": "2026-12-25T07:44:11.109Z"
+    }
+  },
+  "createdAt": "2026-12-25T07:44:08.814Z",
+  "updatedAt": "2026-12-25T07:44:11.112Z"
+}

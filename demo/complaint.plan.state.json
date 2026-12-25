@@ -1,0 +1,105 @@
+{
+  "schemaVersion": "e10.plan-state/v1",
+  "planHash": "aed7b3b205cb536b6653189051e648e3dd3dff60f773e3e4c83d2d61a6ef65e0",
+  "specHash": "688dcc625e4e90c7bd2a51f030655e367641dd38913b234d74e6dc5329c2b400",
+  "originHash": "2ec31ed249a138fecb9f85f22746d0d0b928b9e800828168f0f5609bb38d2694",
+  "registry": {
+    "app:complaint": {
+      "kind": "app",
+      "platformId": "1352858099273031682",
+      "identity": "客户投诉管理",
+      "fingerprint": "11acdf3236e903e81aec3f0b97395291bc3b99d08cf3a47b4bd4b8edcb105764"
+    }
+  },
+  "items": {
+    "app:complaint": {
+      "id": "app:complaint",
+      "status": "applied",
+      "attempts": 1,
+      "writeAttempted": true,
+      "warnings": [],
+      "snapshot": {
+        "path": "C:\\Users\\Administrator\\WorkBuddy\\2026-12-25-11-07-04\\e10-harness\\demo\\complaint.plan.snapshots\\app_complaint.json",
+        "hash": "8789a34c1dae21abb1ba9f6e48bc1509a29a3d185fd78b6aff7be6b4fcf72614"
+      },
+      "startedAt": "2026-12-25T08:20:21.888Z",
+      "readback": {
+        "exists": true,
+        "id": "1352858099273031682"
+      },
+      "finishedAt": "2026-12-25T08:20:23.027Z"
+    },
+    "form:complaint": {
+      "id": "form:complaint",
+      "status": "failed",
+      "attempts": 1,
+      "writeAttempted": true,
+      "warnings": [],
+      "snapshot": {
+        "path": "C:\\Users\\Administrator\\WorkBuddy\\2026-12-25-11-07-04\\e10-harness\\demo\\complaint.plan.snapshots\\form_complaint.json",
+        "hash": "763b7d62e8c3cf8bb365b9710aad09590909063859ff953a667d2b55b8d97a19"
+      },
+      "startedAt": "2026-12-25T08:20:23.034Z",
+      "error": "表单「客户投诉登记」落在 share 存储上；当前版本只支持物理表",
+      "finishedAt": "2026-12-25T08:20:23.771Z"
+    },
+    "field:complaint/title": {
+      "id": "field:complaint/title",
+      "status": "skipped",
+      "attempts": 0,
+      "writeAttempted": false,
+      "warnings": [],
+      "finishedAt": "2026-12-25T08:20:23.774Z"
+    },
+    "field:complaint/type": {
+      "id": "field:complaint/type",
+      "status": "skipped",
+      "attempts": 0,
+      "writeAttempted": false,
+      "warnings": [],
+      "finishedAt": "2026-12-25T08:20:23.777Z"
+    },
+    "field:complaint/level": {
+      "id": "field:complaint/level",
+      "status": "skipped",
+      "attempts": 0,
+      "writeAttempted": false,
+      "warnings": [],
+      "finishedAt": "2026-12-25T08:20:23.780Z"
+    },
+    "field:complaint/owner": {
+      "id": "field:complaint/owner",
+      "status": "skipped",
+      "attempts": 0,
+      "writeAttempted": false,
+      "warnings": [],
+      "finishedAt": "2026-12-25T08:20:23.782Z"
+    },
+    "field:complaint/date": {
+      "id": "field:complaint/date",
+      "status": "skipped",
+      "attempts": 0,
+      "writeAttempted": false,
+      "warnings": [],
+      "finishedAt": "2026-12-25T08:20:23.785Z"
+    },
+    "field:complaint/desc": {
+      "id": "field:complaint/desc",
+      "status": "skipped",
+      "attempts": 0,
+      "writeAttempted": false,
+      "warnings": [],
+      "finishedAt": "2026-12-25T08:20:23.788Z"
+    },
+    "view:complaint/all": {
+      "id": "view:complaint/all",
+      "status": "skipped",
+      "attempts": 0,
+      "writeAttempted": false,
+      "warnings": [],
+      "finishedAt": "2026-12-25T08:20:23.791Z"
+    }
+  },
+  "createdAt": "2026-12-25T08:20:21.521Z",
+  "updatedAt": "2026-12-25T08:20:23.794Z"
+}

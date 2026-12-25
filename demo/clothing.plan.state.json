@@ -1,0 +1,481 @@
+{
+  "schemaVersion": "e10.plan-state/v1",
+  "planHash": "082f27bd395bfc3de63bc63479cd932c001a4e504c7b0d9687bf0a0a8f06640c",
+  "specHash": "669fa9829c5713ab910c145e7f720c6f649ba62cd4bb7e14201ef2d0c8abbb56",
+  "originHash": "2ec31ed249a138fecb9f85f22746d0d0b928b9e800828168f0f5609bb38d2694",
+  "registry": {
+    "app:shangyifang": {
+      "kind": "app",
+      "platformId": "1352865344807395333",
+      "identity": "尚衣坊门店管理",
+      "fingerprint": "2154dff8711a66ef99a3387d5a422e8150772e62ed47c99bf7e329d64ce6bc77"
+    },
+    "form:product": {
+      "kind": "form",
+      "platformId": "1352865349124333568",
+      "identity": "商品档案",
+      "fingerprint": "1a5d9cf308535c9647e641e780c3d654f9b6b5bf2583728ecd30296fc17d2183"
+    },
+    "form:sale": {
+      "kind": "form",
+      "platformId": "1352865349262426112",
+      "identity": "销售开单",
+      "fingerprint": "98f9180ac8a24fa48291fb8ec9bb53404994a8381f6ac16cc7562b8ccc1dc839"
+    },
+    "form:restock": {
+      "kind": "form",
+      "platformId": "1352865349262426114",
+      "identity": "补货申请",
+      "fingerprint": "7222800e96a12bec13fe725db1405dea8da2702b10e530e55d3cacb9f9a24406"
+    },
+    "field:product/code": {
+      "kind": "field",
+      "platformId": "1352866096418922507",
+      "identity": "货号",
+      "fingerprint": "996a512c09018d1c385c0d0113cb34a87a166ff06b60bc589e3337c255a1b6f5"
+    },
+    "field:product/name": {
+      "kind": "field",
+      "platformId": "1352866096418922508",
+      "identity": "商品名称",
+      "fingerprint": "6aa526bac3a9084d90db08314c2a11304fedee37b58053ddcc879238dea95101"
+    },
+    "field:product/category": {
+      "kind": "field",
+      "platformId": "1352866096418922509",
+      "identity": "品类",
+      "fingerprint": "9822b5d226e05ecb71fc97f380316c4d83f5b33195a4d42383c7d6df34b65a7a"
+    },
+    "field:product/size": {
+      "kind": "field",
+      "platformId": "1352866096418922510",
+      "identity": "尺码",
+      "fingerprint": "ed62ecf931564857abe637034565b3d1ead5f44afd6c53198263b2d6aa51af02"
+    },
+    "field:product/color": {
+      "kind": "field",
+      "platformId": "1352866096418922511",
+      "identity": "颜色",
+      "fingerprint": "1c47e6c87a4a317eccfca30a22f6b03d2fc347f33e13ad0af6a6978f20d21c7a"
+    },
+    "field:product/cost": {
+      "kind": "field",
+      "platformId": "1352866096418922512",
+      "identity": "进货价",
+      "fingerprint": "7f43a345666b2e18766e7123bfaef16289f0a1a8b852627db0ffecd18e552af5"
+    },
+    "field:product/tagPrice": {
+      "kind": "field",
+      "platformId": "1352866096418922513",
+      "identity": "吊牌价",
+      "fingerprint": "9c2fea4acfac73c0c799f864b8b79158a3a45376a79f1fd52f87b7e0e2c59607"
+    },
+    "field:product/salePrice": {
+      "kind": "field",
+      "platformId": "1352866096418922514",
+      "identity": "销售价",
+      "fingerprint": "e2cd7a6db72d84d0f79abd865553fc2cfd2f9813353ef01ab4613484f8c9efbf"
+    },
+    "field:product/stock": {
+      "kind": "field",
+      "platformId": "1352866096418922515",
+      "identity": "库存数量",
+      "fingerprint": "505db5b404604335508e688a05a1717dd0368b35114b93cbb6d19e5a3b37adf5"
+    },
+    "view:product/stockLedger": {
+      "kind": "view",
+      "platformId": "1352866409981255681",
+      "identity": "库存台账",
+      "fingerprint": "e44df197d39759fd744ed01a2fbe4ea7df5f8a872179d7d86c5a09d4e2089110"
+    },
+    "field:sale/saleDate": {
+      "kind": "field",
+      "platformId": "1352866418524692970",
+      "identity": "销售日期",
+      "fingerprint": "4e3dc6d4ee7c70f543f097df20f219f34275dd5e08d036ffe9d1e1bc71b12bc3"
+    },
+    "field:sale/clerk": {
+      "kind": "field",
+      "platformId": "1352866418524692971",
+      "identity": "导购",
+      "fingerprint": "70f4d80af0c1a14fd6c81775fd366773767a63f204794a665640ec555436d64d"
+    },
+    "field:sale/customer": {
+      "kind": "field",
+      "platformId": "1352866418524692972",
+      "identity": "顾客姓名",
+      "fingerprint": "5c87ad9992bdff871f5dc1c315fc1fabcb070c5272202b17ff4d3be1e7a69dc3"
+    },
+    "field:sale/mobile": {
+      "kind": "field",
+      "platformId": "1352866418524692973",
+      "identity": "手机号",
+      "fingerprint": "48cfba53ad9e3d56cb512d2dffa26a9479a0821f5bf8dcbcdacafeee87415ccf"
+    },
+    "field:sale/product": {
+      "kind": "field",
+      "platformId": "1352866418524692974",
+      "identity": "商品",
+      "fingerprint": "c30eea58c66a693868745940bbb6a087cfb74c19086bdb3832fb7a77fc22ef87"
+    },
+    "field:sale/qty": {
+      "kind": "field",
+      "platformId": "1352866418524692975",
+      "identity": "件数",
+      "fingerprint": "42ec4aa0a18c83579a5cfca405c8834a0b0a0eb2c3a470caa5d4f6499ec6b776"
+    },
+    "field:sale/amount": {
+      "kind": "field",
+      "platformId": "1352866418524692976",
+      "identity": "实收金额",
+      "fingerprint": "3956a0c36f9ed1cb66ad28521854195f90b1a2dd7d18ab8c5ac640b577e0f570"
+    },
+    "field:sale/payType": {
+      "kind": "field",
+      "platformId": "1352866418524692977",
+      "identity": "支付方式",
+      "fingerprint": "fac8a3d47344c4d9f325112950fbec094a729480ab30ff55586f814784f86d90"
+    },
+    "field:sale/remark": {
+      "kind": "field",
+      "platformId": "1352866418524692978",
+      "identity": "备注",
+      "fingerprint": "f94d2d345195faa813c8e8330ff2892c347394d93b7cf38bed03c8bf5b591bd6"
+    },
+    "view:sale/saleLedger": {
+      "kind": "view",
+      "platformId": "1352866525940858881",
+      "identity": "销售台账",
+      "fingerprint": "b279e3958e86d4a2e803dd08e2a188cfc49c373cdbcf4f2fd78a682853635f0e"
+    },
+    "field:restock/product": {
+      "kind": "field",
+      "platformId": "1352866534727008563",
+      "identity": "商品",
+      "fingerprint": "2131327aa8f748ee2402c5ebc7e33debe43591010514432a4ff1ffdc063a53a5"
+    },
+    "field:restock/qty": {
+      "kind": "field",
+      "platformId": "1352866534727008564",
+      "identity": "补货数量",
+      "fingerprint": "7f60e1b5f0de518d8ad017f422e6ecbd178141abd9cd87311b8b29810ad4564f"
+    },
+    "field:restock/supplier": {
+      "kind": "field",
+      "platformId": "1352866534727008565",
+      "identity": "供应商",
+      "fingerprint": "544af1fb89cc21fd5423af10a0671788870cd3711796a6451fe4c95f03b22e6b"
+    },
+    "field:restock/arrivalDate": {
+      "kind": "field",
+      "platformId": "1352866534727008566",
+      "identity": "期望到货日期",
+      "fingerprint": "165dcba2055bc37afa6a1b2484990449eaf4269cf6bfb24dd1012e299f4c3832"
+    },
+    "view:restock/restockLedger": {
+      "kind": "view",
+      "platformId": "1352866624830283783",
+      "identity": "补货台账",
+      "fingerprint": "2e1b692603577e2e13ab7bb8284e663fd3559a5db14984e292c1cba7ed316440"
+    }
+  },
+  "items": {
+    "app:shangyifang": {
+      "id": "app:shangyifang",
+      "status": "applied",
+      "attempts": 1,
+      "writeAttempted": true,
+      "warnings": [],
+      "snapshot": {
+        "path": "C:\\Users\\Administrator\\WorkBuddy\\2026-12-25-11-07-04\\e10-harness\\demo\\clothing.plan.snapshots\\app_shangyifang.json",
+        "hash": "8789a34c1dae21abb1ba9f6e48bc1509a29a3d185fd78b6aff7be6b4fcf72614"
+      },
+      "startedAt": "2026-12-25T08:48:28.852Z",
+      "readback": {
+        "exists": true,
+        "id": "1352865344807395333"
+      },
+      "finishedAt": "2026-12-25T08:48:29.966Z"
+    },
+    "form:product": {
+      "id": "form:product",
+      "status": "applied",
+      "attempts": 3,
+      "writeAttempted": true,
+      "warnings": [],
+      "snapshot": {
+        "path": "C:\\Users\\Administrator\\WorkBuddy\\2026-12-25-11-07-04\\e10-harness\\demo\\clothing.plan.snapshots\\form_product.json",
+        "hash": "fe5b553d69fafee568df804916ea87579d375d57e2a8e7d27eaf48f36ee4c23f"
+      },
+      "startedAt": "2026-12-25T08:52:36.550Z",
+      "finishedAt": "2026-12-25T08:52:36.774Z",
+      "readback": {
+        "exists": true,
+        "objId": "1352865349124333568"
+      }
+    },
+    "field:product/code": {
+      "id": "field:product/code",
+      "status": "applied",
+      "attempts": 0,
+      "writeAttempted": false,
+      "warnings": [],
+      "finishedAt": "2026-12-25T08:52:36.793Z"
+    },
+    "field:product/name": {
+      "id": "field:product/name",
+      "status": "applied",
+      "attempts": 0,
+      "writeAttempted": false,
+      "warnings": [],
+      "finishedAt": "2026-12-25T08:52:36.807Z"
+    },
+    "field:product/category": {
+      "id": "field:product/category",
+      "status": "applied",
+      "attempts": 0,
+      "writeAttempted": false,
+      "warnings": [],
+      "finishedAt": "2026-12-25T08:52:36.820Z"
+    },
+    "field:product/size": {
+      "id": "field:product/size",
+      "status": "applied",
+      "attempts": 0,
+      "writeAttempted": false,
+      "warnings": [],
+      "finishedAt": "2026-12-25T08:52:36.828Z"
+    },
+    "field:product/color": {
+      "id": "field:product/color",
+      "status": "applied",
+      "attempts": 0,
+      "writeAttempted": false,
+      "warnings": [],
+      "finishedAt": "2026-12-25T08:52:36.836Z"
+    },
+    "field:product/cost": {
+      "id": "field:product/cost",
+      "status": "applied",
+      "attempts": 0,
+      "writeAttempted": false,
+      "warnings": [],
+      "finishedAt": "2026-12-25T08:52:36.845Z"
+    },
+    "field:product/tagPrice": {
+      "id": "field:product/tagPrice",
+      "status": "applied",
+      "attempts": 0,
+      "writeAttempted": false,
+      "warnings": [],
+      "finishedAt": "2026-12-25T08:52:36.855Z"
+    },
+    "field:product/salePrice": {
+      "id": "field:product/salePrice",
+      "status": "applied",
+      "attempts": 0,
+      "writeAttempted": false,
+      "warnings": [],
+      "finishedAt": "2026-12-25T08:52:36.863Z"
+    },
+    "field:product/stock": {
+      "id": "field:product/stock",
+      "status": "applied",
+      "attempts": 0,
+      "writeAttempted": false,
+      "warnings": [],
+      "finishedAt": "2026-12-25T08:52:36.872Z"
+    },
+    "view:product/stockLedger": {
+      "id": "view:product/stockLedger",
+      "status": "applied",
+      "attempts": 1,
+      "writeAttempted": true,
+      "warnings": [],
+      "finishedAt": "2026-12-25T08:52:39.555Z",
+      "snapshot": {
+        "path": "C:\\Users\\Administrator\\WorkBuddy\\2026-12-25-11-07-04\\e10-harness\\demo\\clothing.plan.snapshots\\view_product_stockLedger.json",
+        "hash": "9b60f41c3ea892fc940ca20ad76d46e77395aa8b5761333868b871b42e5d840f"
+      },
+      "startedAt": "2026-12-25T08:52:36.889Z",
+      "readback": {
+        "exists": true,
+        "viewId": "1352866409981255681"
+      }
+    },
+    "form:sale": {
+      "id": "form:sale",
+      "status": "applied",
+      "attempts": 3,
+      "writeAttempted": true,
+      "warnings": [],
+      "snapshot": {
+        "path": "C:\\Users\\Administrator\\WorkBuddy\\2026-12-25-11-07-04\\e10-harness\\demo\\clothing.plan.snapshots\\form_sale.json",
+        "hash": "7e66b559d76c537aa458c3f1759fc50b357ef1d9bc67c5ae3dc30ff6e3bd03a0"
+      },
+      "startedAt": "2026-12-25T08:53:03.330Z",
+      "finishedAt": "2026-12-25T08:53:03.618Z",
+      "readback": {
+        "exists": true,
+        "objId": "1352865349262426112"
+      }
+    },
+    "field:sale/saleDate": {
+      "id": "field:sale/saleDate",
+      "status": "applied",
+      "attempts": 0,
+      "writeAttempted": false,
+      "warnings": [],
+      "finishedAt": "2026-12-25T08:53:03.635Z"
+    },
+    "field:sale/clerk": {
+      "id": "field:sale/clerk",
+      "status": "applied",
+      "attempts": 0,
+      "writeAttempted": false,
+      "warnings": [],
+      "finishedAt": "2026-12-25T08:53:03.651Z"
+    },
+    "field:sale/customer": {
+      "id": "field:sale/customer",
+      "status": "applied",
+      "attempts": 0,
+      "writeAttempted": false,
+      "warnings": [],
+      "finishedAt": "2026-12-25T08:53:03.665Z"
+    },
+    "field:sale/mobile": {
+      "id": "field:sale/mobile",
+      "status": "applied",
+      "attempts": 0,
+      "writeAttempted": false,
+      "warnings": [],
+      "finishedAt": "2026-12-25T08:53:03.676Z"
+    },
+    "field:sale/product": {
+      "id": "field:sale/product",
+      "status": "applied",
+      "attempts": 0,
+      "writeAttempted": false,
+      "warnings": [],
+      "finishedAt": "2026-12-25T08:53:03.686Z"
+    },
+    "field:sale/qty": {
+      "id": "field:sale/qty",
+      "status": "applied",
+      "attempts": 0,
+      "writeAttempted": false,
+      "warnings": [],
+      "finishedAt": "2026-12-25T08:53:03.699Z"
+    },
+    "field:sale/amount": {
+      "id": "field:sale/amount",
+      "status": "applied",
+      "attempts": 0,
+      "writeAttempted": false,
+      "warnings": [],
+      "finishedAt": "2026-12-25T08:53:03.710Z"
+    },
+    "field:sale/payType": {
+      "id": "field:sale/payType",
+      "status": "applied",
+      "attempts": 0,
+      "writeAttempted": false,
+      "warnings": [],
+      "finishedAt": "2026-12-25T08:53:03.719Z"
+    },
+    "field:sale/remark": {
+      "id": "field:sale/remark",
+      "status": "applied",
+      "attempts": 0,
+      "writeAttempted": false,
+      "warnings": [],
+      "finishedAt": "2026-12-25T08:53:03.729Z"
+    },
+    "view:sale/saleLedger": {
+      "id": "view:sale/saleLedger",
+      "status": "applied",
+      "attempts": 1,
+      "writeAttempted": true,
+      "warnings": [],
+      "finishedAt": "2026-12-25T08:53:06.423Z",
+      "snapshot": {
+        "path": "C:\\Users\\Administrator\\WorkBuddy\\2026-12-25-11-07-04\\e10-harness\\demo\\clothing.plan.snapshots\\view_sale_saleLedger.json",
+        "hash": "b496017421cea3e9a9e1a0b678658307e3bdb2bdfb7e697350cd2df1c1380c6b"
+      },
+      "startedAt": "2026-12-25T08:53:03.747Z",
+      "readback": {
+        "exists": true,
+        "viewId": "1352866525940858881"
+      }
+    },
+    "form:restock": {
+      "id": "form:restock",
+      "status": "applied",
+      "attempts": 3,
+      "writeAttempted": true,
+      "warnings": [],
+      "snapshot": {
+        "path": "C:\\Users\\Administrator\\WorkBuddy\\2026-12-25-11-07-04\\e10-harness\\demo\\clothing.plan.snapshots\\form_restock.json",
+        "hash": "837291aa907584756edb70f690a537ea7b32efd1aa352bd0e055bdd8f116651e"
+      },
+      "startedAt": "2026-12-25T08:53:27.102Z",
+      "finishedAt": "2026-12-25T08:53:27.330Z",
+      "readback": {
+        "exists": true,
+        "objId": "1352865349262426114"
+      }
+    },
+    "field:restock/product": {
+      "id": "field:restock/product",
+      "status": "applied",
+      "attempts": 0,
+      "writeAttempted": false,
+      "warnings": [],
+      "finishedAt": "2026-12-25T08:53:27.343Z"
+    },
+    "field:restock/qty": {
+      "id": "field:restock/qty",
+      "status": "applied",
+      "attempts": 0,
+      "writeAttempted": false,
+      "warnings": [],
+      "finishedAt": "2026-12-25T08:53:27.352Z"
+    },
+    "field:restock/supplier": {
+      "id": "field:restock/supplier",
+      "status": "applied",
+      "attempts": 0,
+      "writeAttempted": false,
+      "warnings": [],
+      "finishedAt": "2026-12-25T08:53:27.359Z"
+    },
+    "field:restock/arrivalDate": {
+      "id": "field:restock/arrivalDate",
+      "status": "applied",
+      "attempts": 0,
+      "writeAttempted": false,
+      "warnings": [],
+      "finishedAt": "2026-12-25T08:53:27.367Z"
+    },
+    "view:restock/restockLedger": {
+      "id": "view:restock/restockLedger",
+      "status": "applied",
+      "attempts": 1,
+      "writeAttempted": true,
+      "warnings": [],
+      "finishedAt": "2026-12-25T08:53:30.091Z",
+      "snapshot": {
+        "path": "C:\\Users\\Administrator\\WorkBuddy\\2026-12-25-11-07-04\\e10-harness\\demo\\clothing.plan.snapshots\\view_restock_restockLedger.json",
+        "hash": "b8de9a31c09437be5c869afa6909801c79f52d8d32852ef02df7e2ff34e43b6d"
+      },
+      "startedAt": "2026-12-25T08:53:27.381Z",
+      "readback": {
+        "exists": true,
+        "viewId": "1352866624830283783"
+      }
+    }
+  },
+  "createdAt": "2026-12-25T08:48:28.477Z",
+  "updatedAt": "2026-12-25T08:53:30.338Z"
+}

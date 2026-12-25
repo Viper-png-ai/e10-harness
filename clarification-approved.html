@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>澄清确认书 · 客户投诉管理</title>
+<style>
+  :root { --bg:#f7f8fa; --card:#fff; --ink:#1f2329; --muted:#646a73; --line:#e5e6eb; --accent:#1f6feb; --ok:#1a7f37; --code:#f2f4f7; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:30px 20px; background:var(--bg); color:var(--ink); font:15px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif; }
+  main { max-width:900px; margin:0 auto; }
+  h1 { font-size:24px; margin:0 0 6px; }
+  h2 { font-size:17px; margin:26px 0 10px; padding-bottom:6px; border-bottom:1px solid var(--line); }
+  .sub { color:var(--muted); margin:0 0 20px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 20px; margin:12px 0; }
+  code, pre { font-family:"Cascadia Code",Consolas,monospace; font-size:13px; }
+  code { background:var(--code); padding:2px 5px; border-radius:4px; }
+  pre { background:var(--code); border:1px solid var(--line); border-radius:8px; padding:12px 14px; overflow:auto; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { border:1px solid var(--line); padding:7px 11px; text-align:left; font-size:14px; }
+  th { background:var(--code); }
+  .tag { display:inline-block; padding:1px 8px; border-radius:999px; font-size:12px; font-weight:600; background:#e6f4ea; color:var(--ok); }
+  .muted { color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>澄清已确认 · 客户投诉管理 <span class="tag">第 5 版闸门已解锁</span></h1>
+  <p class="sub">2026-12-25 16:09 · 需求来源 <code>demo/requirement-sample.md</code></p>
+
+  <h2>本轮改了哪两个文件</h2>
+  <table>
+    <tr><th>文件</th><th>改动</th></tr>
+    <tr><td><code>e10-harness\demo\requirements.json</code></td><td>12 项 <code>inferred.value</code> 从「待确认」填为拍板值；<code>confirmed.fields</code> 中两处 <code>"Select/RadioBox(未定)"</code> 清掉，只保留客户原话给出的选项列表</td></tr>
+    <tr><td><code>e10-harness\demo\clarified-requirements.json</code></td><td>由 <code>/e10-clarify</code> 生成，记录 <code>requirementsHash: 5e25af167f2aeb7a</code>、12 项推断与确认时间</td></tr>
+  </table>
+
+  <h2>12 项拍板结果</h2>
+  <table>
+    <tr><th>字段</th><th>确认值</th></tr>
+    <tr><td>app.name</td><td>客户投诉管理</td></tr>
+    <tr><td>app.description</td><td>客服用于登记客户投诉，支持全员协同处理</td></tr>
+    <tr><td>form.name</td><td>客户投诉登记</td></tr>
+    <tr><td>form.layout</td><td>FLOW</td></tr>
+    <tr><td>投诉标题 / 投诉类型 / 投诉等级 / 负责客服 / 发生日期 / 处理说明 dataKey</td><td><code>tsbt / tslx / tsdj / fzkf / fsrq / clsm</code></td></tr>
+    <tr><td>投诉类型 / 投诉等级 componentKey</td><td><code>Select</code>（下拉单选）</td></tr>
+  </table>
+
+  <h2>确认书原文</h2>
+  <pre>{
+  "requirementsHash": "5e25af167f2aeb7a",
+  "inferred": [ 12 项，见上表 ],
+  "confirmedAt": "2026-12-25T08:09:28.529Z"
+}
+文件位置：e10-harness\demo\clarified-requirements.json</pre>
+
+  <div class="card">
+    <strong>闸门状态核验</strong>：确认书生成后，模拟 <code>write demo/complaint.spec.json</code> 与 <code>e10-cli spec validate</code> 均为 <span class="tag">ALLOW</span>；若再改动 <code>requirements.json</code>，指纹立即过期、两道锁重新生效，需重敲 <code>/e10-clarify</code>。
+  </div>
+
+  <h2>下一步</h2>
+  <p>在 Pi 里继续让模型编译 spec。它会以这份 <code>requirements.json</code> 为唯一依据，产出 <code>demo/complaint.spec.json</code> → <code>validate</code> → <code>plan --strict</code> → 停在 <code>/e10-approve demo/complaint.plan.json</code> 前等人确认指纹。</p>
+  <p class="muted">本轮未改 e10-gate.ts / SKILL.md，未执行线上 spec apply。</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,367 @@
+{
+  "schemaVersion": "e10.plan/v1",
+  "specSchemaVersion": "e10.app-spec/v1",
+  "spec": {
+    "schemaVersion": "e10.app-spec/v1",
+    "app": {
+      "key": "demo-build",
+      "name": "Harness体验应用",
+      "description": "用于体验 spec validate/plan 的最小样例"
+    },
+    "forms": [
+      {
+        "key": "customer",
+        "name": "客户信息",
+        "layoutType": "FLOW",
+        "fields": [
+          {
+            "key": "name",
+            "componentKey": "Text",
+            "fieldName": "客户名称",
+            "dataKey": "khmc",
+            "required": true,
+            "refs": []
+          },
+          {
+            "key": "level",
+            "componentKey": "Select",
+            "fieldName": "客户等级",
+            "dataKey": "khdj",
+            "options": [
+              {
+                "name": "A",
+                "valueKey": 1
+              },
+              {
+                "name": "B",
+                "valueKey": 2
+              }
+            ],
+            "refs": []
+          },
+          {
+            "key": "owner",
+            "componentKey": "Employee",
+            "fieldName": "负责人",
+            "dataKey": "fzr",
+            "refs": []
+          }
+        ],
+        "views": [
+          {
+            "key": "all",
+            "type": "tableView",
+            "name": "客户台账",
+            "displayFields": [
+              "name",
+              "level",
+              "owner"
+            ],
+            "refs": []
+          }
+        ],
+        "allowEveryone": false,
+        "permissions": [],
+        "refs": []
+      }
+    ],
+    "linkages": [],
+    "workflows": []
+  },
+  "specHash": "3899fb727d9295cee9907e9879a27f6000c540c613d525cfeb26c35d80ab426e",
+  "origin": {
+    "baseUrl": "https://weapp.eteams.cn",
+    "environmentOrigin": "https://weapp.eteams.cn",
+    "tenantKeyHash": "e935f3c45cde50396423f880c586ae89cf2aa58ba254190dea6c449251823e4d"
+  },
+  "originHash": "2ec31ed249a138fecb9f85f22746d0d0b928b9e800828168f0f5609bb38d2694",
+  "resources": [
+    {
+      "id": "app:demo-build",
+      "kind": "app",
+      "action": "create",
+      "dependsOn": [],
+      "key": "demo-build",
+      "label": "Harness体验应用",
+      "target": {
+        "appId": null
+      },
+      "changes": [
+        {
+          "op": "create",
+          "summary": "新建应用「Harness体验应用」"
+        }
+      ],
+      "warnings": [],
+      "blockers": [],
+      "fingerprint": {
+        "before": "8789a34c1dae21abb1ba9f6e48bc1509a29a3d185fd78b6aff7be6b4fcf72614"
+      },
+      "readback": {
+        "kind": "app",
+        "expected": {
+          "exists": true,
+          "name": "Harness体验应用"
+        }
+      },
+      "destructive": false,
+      "writes": 1
+    },
+    {
+      "id": "form:customer",
+      "kind": "form",
+      "action": "create",
+      "dependsOn": [
+        "app:demo-build"
+      ],
+      "key": "customer",
+      "label": "客户信息",
+      "formKey": "customer",
+      "target": {
+        "appId": "",
+        "objId": "",
+        "formId": ""
+      },
+      "changes": [
+        {
+          "op": "create",
+          "summary": "新建表单「客户信息」（FLOW，3 个主字段）"
+        }
+      ],
+      "warnings": [],
+      "blockers": [],
+      "fingerprint": {
+        "before": "763b7d62e8c3cf8bb365b9710aad09590909063859ff953a667d2b55b8d97a19"
+      },
+      "readback": {
+        "kind": "form",
+        "expected": {
+          "exists": true,
+          "name": "客户信息",
+          "layoutType": "FLOW"
+        }
+      },
+      "destructive": false,
+      "writes": 2
+    },
+    {
+      "id": "field:customer/name",
+      "kind": "field",
+      "action": "create",
+      "dependsOn": [
+        "form:customer"
+      ],
+      "key": "name",
+      "label": "客户名称",
+      "formKey": "customer",
+      "fieldKey": "name",
+      "target": {},
+      "changes": [
+        {
+          "op": "create",
+          "summary": "随表单整包创建字段「客户名称」"
+        }
+      ],
+      "warnings": [],
+      "blockers": [],
+      "fingerprint": {
+        "before": "e39f603a5ebcff23859d200f9c9dc20f6c19d48aa185d09445bd42e31abcc3ff"
+      },
+      "readback": {
+        "kind": "field",
+        "expected": {
+          "exists": true,
+          "dataKey": "khmc",
+          "fieldName": "客户名称",
+          "componentKey": "Text"
+        }
+      },
+      "destructive": false,
+      "writes": 0,
+      "bundledBy": "form:customer"
+    },
+    {
+      "id": "field:customer/level",
+      "kind": "field",
+      "action": "create",
+      "dependsOn": [
+        "form:customer"
+      ],
+      "key": "level",
+      "label": "客户等级",
+      "formKey": "customer",
+      "fieldKey": "level",
+      "target": {},
+      "changes": [
+        {
+          "op": "create",
+          "summary": "随表单整包创建字段「客户等级」"
+        }
+      ],
+      "warnings": [],
+      "blockers": [],
+      "fingerprint": {
+        "before": "e39f603a5ebcff23859d200f9c9dc20f6c19d48aa185d09445bd42e31abcc3ff"
+      },
+      "readback": {
+        "kind": "field",
+        "expected": {
+          "exists": true,
+          "dataKey": "khdj",
+          "fieldName": "客户等级",
+          "componentKey": "Select",
+          "options": [
+            {
+              "name": "A",
+              "valueKey": 1
+            },
+            {
+              "name": "B",
+              "valueKey": 2
+            }
+          ]
+        }
+      },
+      "destructive": false,
+      "writes": 0,
+      "bundledBy": "form:customer"
+    },
+    {
+      "id": "field:customer/owner",
+      "kind": "field",
+      "action": "create",
+      "dependsOn": [
+        "form:customer"
+      ],
+      "key": "owner",
+      "label": "负责人",
+      "formKey": "customer",
+      "fieldKey": "owner",
+      "target": {},
+      "changes": [
+        {
+          "op": "create",
+          "summary": "随表单整包创建字段「负责人」"
+        }
+      ],
+      "warnings": [],
+      "blockers": [],
+      "fingerprint": {
+        "before": "e39f603a5ebcff23859d200f9c9dc20f6c19d48aa185d09445bd42e31abcc3ff"
+      },
+      "readback": {
+        "kind": "field",
+        "expected": {
+          "exists": true,
+          "dataKey": "fzr",
+          "fieldName": "负责人",
+          "componentKey": "Employee"
+        }
+      },
+      "destructive": false,
+      "writes": 0,
+      "bundledBy": "form:customer"
+    },
+    {
+      "id": "view:customer/all",
+      "kind": "view",
+      "action": "create",
+      "dependsOn": [
+        "form:customer",
+        "field:customer/name",
+        "field:customer/level",
+        "field:customer/owner"
+      ],
+      "key": "all",
+      "label": "客户台账",
+      "formKey": "customer",
+      "viewKey": "all",
+      "target": {},
+      "changes": [
+        {
+          "op": "create",
+          "summary": "新建台账视图「客户台账」"
+        }
+      ],
+      "warnings": [],
+      "blockers": [],
+      "fingerprint": {
+        "before": "e39f603a5ebcff23859d200f9c9dc20f6c19d48aa185d09445bd42e31abcc3ff"
+      },
+      "readback": {
+        "kind": "view",
+        "expected": {
+          "exists": true,
+          "name": "客户台账",
+          "type": "tableView"
+        }
+      },
+      "destructive": false,
+      "writes": 3
+    },
+    {
+      "id": "permission:customer/auto-grant",
+      "kind": "autoGrant",
+      "action": "remove-auto-grant",
+      "dependsOn": [
+        "form:customer"
+      ],
+      "key": "auto-grant",
+      "label": "收回「所有人」默认查看权限（仅本次新建的表单）",
+      "formKey": "customer",
+      "target": {},
+      "changes": [
+        {
+          "op": "deny-all",
+          "summary": "收回表单「客户信息」平台自动授予的「所有人」查看权限"
+        }
+      ],
+      "warnings": [
+        "表单「客户信息」应用后没有「所有人」查看权限，也未声明其他权限，普通员工将看不到数据；若业务要求全员可查看，在 spec 该表单上写 \"allowEveryone\": true；已建表单可用 `form permission add <objId> <appId> --org-type all --right-type 1` 补授权，不要让人手工点页面"
+      ],
+      "blockers": [],
+      "fingerprint": {
+        "before": "e39f603a5ebcff23859d200f9c9dc20f6c19d48aa185d09445bd42e31abcc3ff"
+      },
+      "readback": {
+        "kind": "autoGrant",
+        "expected": {
+          "exists": false,
+          "orgTypeAllRows": 0
+        }
+      },
+      "destructive": false,
+      "writes": 1
+    }
+  ],
+  "registry": {},
+  "impact": {
+    "creates": 6,
+    "adds": 0,
+    "noops": 0,
+    "blockers": 0,
+    "destroys": 0,
+    "destructive": false,
+    "formsCreated": [
+      "customer"
+    ],
+    "existingFormsTouched": [],
+    "autoGrantsRemoved": [
+      "customer"
+    ],
+    "writesEstimated": 7,
+    "byKind": {
+      "app": 1,
+      "form": 1,
+      "field": 3,
+      "view": 1,
+      "autoGrant": 1
+    }
+  },
+  "canApply": true,
+  "blockers": [],
+  "mutationStarted": false,
+  "planHash": "bd3c84a82e35045b15a5ba3f248f4095e7f2439c9c8a7fe3607aca8a11d4e22a",
+  "generatedAt": "2026-12-25T06:25:18.798Z",
+  "cliVersion": "1.8.24"
+}

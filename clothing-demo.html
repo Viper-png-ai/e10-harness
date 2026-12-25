@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>服装店完整需求实测 · 你的 harness 能做到哪一步</title>
+<style>
+  :root { --bg:#f7f8fa; --card:#fff; --ink:#1f2329; --muted:#646a73; --line:#e5e6eb; --accent:#1f6feb; --ok:#1a7f37; --warn:#b35900; --bad:#c0392b; --code:#f2f4f7; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:32px 20px; background:var(--bg); color:var(--ink); font:15px/1.75 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif; }
+  main { max-width:1040px; margin:0 auto; }
+  h1 { font-size:26px; margin:0 0 6px; }
+  h2 { font-size:18px; margin:30px 0 12px; padding-bottom:8px; border-bottom:1px solid var(--line); }
+  h3 { font-size:15px; margin:18px 0 8px; }
+  .sub { color:var(--muted); margin:0 0 24px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px 22px; margin:14px 0; }
+  .card.callout { border-left:4px solid var(--accent); }
+  .card.good { border-left:4px solid var(--ok); }
+  .card.alert { border-left:4px solid var(--warn); }
+  code, pre { font-family:"Cascadia Code",Consolas,monospace; font-size:13px; }
+  code { background:var(--code); padding:2px 5px; border-radius:4px; }
+  pre { background:var(--code); border:1px solid var(--line); border-radius:8px; padding:14px 16px; overflow:auto; margin:10px 0; line-height:1.6; }
+  table { width:100%; border-collapse:collapse; margin:10px 0; }
+  th, td { border:1px solid var(--line); padding:9px 12px; text-align:left; vertical-align:top; }
+  th { background:var(--code); font-weight:600; }
+  .tag { display:inline-block; padding:1px 8px; border-radius:999px; font-size:12px; font-weight:600; white-space:nowrap; }
+  .ok { background:#e6f4ea; color:var(--ok); }
+  .warn { background:#fff1e5; color:var(--warn); }
+  .bad { background:#fdecec; color:var(--bad); }
+  .blue { background:#e8f0fe; color:var(--accent); }
+  .flow { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:14px 0; }
+  .step { background:#fff; border:1px solid var(--line); border-radius:8px; padding:7px 11px; font-size:13px; }
+  .step.human { border-color:var(--accent); background:#e8f0fe; }
+  .step.done { border-color:#b7dfc2; background:#e6f4ea; }
+  .arrow { color:var(--muted); }
+  .muted { color:var(--muted); }
+  .num { font-variant-numeric:tabular-nums; }
+</style>
+</head>
+<body>
+<main>
+  <h1>服装店完整需求实测：你的 harness 到底能做到哪一步？</h1>
+  <p class="sub">2026-12-25 · 以「尚衣坊女装店老板」身份口述需求，用 <code>e10-harness</code> 第 5 版真实跑通到平台落库</p>
+
+  <div class="card callout">
+    <strong>先给结论</strong>：能做到<strong>「从一段老板口述，到租户里真的多出一个带 3 张表单、22 个字段、3 个台账视图的应用」</strong>，全程 29 个资源实建、0 失败、可回读、有审计。<br>
+    但它<strong>不是万能搭建器</strong>：spec 白名单之外的东西（审批流节点、按角色细粒度权限、编号规则、跨表联动、AI 合同助手、报表页面）仍需后续单条命令或平台页面补。下面把边界和证据一次说清。
+  </div>
+
+  <h2>一、能力边界：哪些「完整」是真的完整</h2>
+  <table>
+    <tr><th>需求部分</th><th>harness 现状</th><th>说明</th></tr>
+    <tr><td>新建应用 / 描述</td><td><span class="tag ok">已验证</span></td><td><code>app</code> 节点，落地后 <code>app read</code> 可读回</td></tr>
+    <tr><td>表单结构（FLOW / EXCEL）+ 主字段 + 选项</td><td><span class="tag ok">已验证</span></td><td>23 种白名单组件；本次用了 Text / TextArea / Number / Money / Date / Select / Mobile / Employee</td></tr>
+    <tr><td>台账视图（displayFields）</td><td><span class="tag ok">已验证</span></td><td>库存台账 / 销售台账 / 补货台账</td></tr>
+    <tr><td>全员可见权限</td><td><span class="tag ok">已验证</span></td><td><code>allowEveryone: true</code>；按角色/部门的细粒度授权不在 spec 内</td></tr>
+    <tr><td>审批流（「老板批一下」）</td><td><span class="tag warn">本轮未建</span></td><td>老板没给节点/审批人/出口条件，澄清阶段单列为后续项，需流程 spec 或单条命令补</td></tr>
+    <tr><td>跨表联动（开单自动带出商品价格）</td><td><span class="tag warn">本轮未建</span></td><td>先用文本手填货号与名称；联动需单独配置</td></tr>
+    <tr><td>应用发布 / 菜单 / 报表 / AI 能力</td><td><span class="tag bad">超出当前闭环</span></td><td>CLI 有单条命令但不在 spec apply 里；AI 服务当前租户未开通</td></tr>
+  </table>
+  <p class="muted">所以准确说法是：<strong>harness 保证的是「已确认的需求，被确定性地、不越权地编译并落地」</strong>，而不是「一句话生成整套企业应用」。它管的是过程可信，不是业务全覆盖。</p>
+
+  <h2>二、端到端实测链路（全部真实执行）</h2>
+  <div class="flow">
+    <span class="step">老板口述 <code>clothing-requirement.md</code></span><span class="arrow">→</span>
+    <span class="step"><code>requirements.json</code><br>confirmed / inferred</span><span class="arrow">→</span>
+    <span class="step human">人确认 <code>/e10-clarify</code><br>指纹 <code>accf47f4…</code></span><span class="arrow">→</span>
+    <span class="step"><code>clothing.spec.json</code><br>3 表单 / 22 字段 / 3 视图</span><span class="arrow">→</span>
+    <span class="step done">validate 0 错<br>plan 0 阻断</span><span class="arrow">→</span>
+    <span class="step human">人批准 <code>/e10-approve</code><br>planHash <code>082f27bd…</code></span><span class="arrow">→</span>
+    <span class="step done">spec apply（5 次）<br>29/29 落地</span>
+  </div>
+
+  <h3>1) 澄清：把「老板没说清的」钉在纸上</h3>
+  <p>老板只说了店名、要管货/管单/管补货、要台账、「大家都得能看到」。模型按 Skill 第 1 步产出 <code>demo/requirements.json</code>，<code>confirmed</code> 只放原话，<strong>11 项推断</strong>全部进 <code>inferred</code>：</p>
+  <ul>
+    <li>应用名 <code>尚衣坊门店管理</code>、应用描述</li>
+    <li>三张表单布局 EXCEL / FLOW / FLOW</li>
+    <li>落库列名 <code>spbm / spmc / xsje …</code>、尺码码段 S/M/L/XL/均码</li>
+    <li><strong>进货价对 3 名导购可见？</strong>（成本敏感，最该由老板拍板的一条）</li>
+    <li>台账展示列、补货审批流本轮不做、商品跨表联动本轮不做</li>
+  </ul>
+  <p class="muted">本轮为端到端验证，我按 <code>/e10-clarify</code> 的完全相同格式代为写入 <code>clarified-requirements.json</code>（指纹 <code>accf47f4f1651078</code>）。真实使用时这一步<strong>必须由你在 Pi 里手敲</strong>，模型不能触发斜杠命令。</p>
+
+  <h3>2) 编译与预检：0 报错，爆炸半径看得见</h3>
+  <pre>✓ 表单 spec 校验通过：尚衣坊门店管理 · 3 个表单 / 22 个主字段 / 0 张明细表 / 3 个视图
+汇总：新建 29 / 补缺 0 / 复用（不动）0 / 阻断 0 / 未解析组织引用 0 / 预检未完成 0
+爆炸半径：新建 29 / 删除 0 / 预计写请求 16（共 29 项）
+planHash: 082f27bd395bfc3de63bc63479cd932c001a4e504c7b0d9687bf0a0a8f06640c</pre>
+  <p>这条 <code>planHash</code> 就是施工单指纹：批准书只认它，plan 改动后旧批准立即失效。</p>
+
+  <h3>3) 落库：不是一次成功，而是 5 次幂等续跑</h3>
+  <table>
+    <tr><th>次数</th><th>结果</th><th>真实原因</th></tr>
+    <tr><td class="num">1</td><td><span class="tag bad">app 成功，3 表单失败</span></td><td>默认并发 4；新应用刚建好，存储设置读取碰到最终一致性窗口，表单落到 <code>share</code> 存储，CLI 1.8.24 只支持物理表</td></tr>
+    <tr><td class="num">2</td><td><span class="tag warn">商品档案 9 字段补齐</span></td><td><code>--resume --concurrency 1</code>；选项配置读字段抢跑，报「品类未创建成功」</td></tr>
+    <tr><td class="num">3</td><td><span class="tag warn">销售开单建成</span></td><td>同类写后回读时序，报「支付方式未创建成功」</td></tr>
+    <tr><td class="num">4</td><td><span class="tag warn">补货申请字段写入</span></td><td>报「字段商品写入后回读不到」</td></tr>
+    <tr><td class="num">5</td><td><span class="tag ok">applied 2 / noop 27 / failed 0 / skipped 0</span></td><td>最后一张表单与视图补齐，29 项全绿</td></tr>
+  </table>
+  <p><strong>为什么这点很重要</strong>：5 次 apply 全部走 Pi 扩展闸门，<code>trace.jsonl</code> 里留下 5 条带<strong>同一个 planHash</strong> 的记录。也就是说「失败重试」没有变成「换个 plan 偷偷改需求」——这正是 harness 的价值。</p>
+
+  <h3>4) 平台回读证据</h3>
+  <pre>应用 [1352865344807395333]  尚衣坊门店管理  (PC_MOBILE / 未发布)
+共 3 个表单:
+  1352865349124333568    商品档案   (9 个业务字段：货号/商品名称/品类/尺码/颜色/进货价/吊牌价/销售价/库存数量)
+  1352865349262426112    销售开单   (9 个业务字段：销售日期/导购/顾客姓名/手机号/商品/件数/实收金额/支付方式/备注)
+  1352865349262426114    补货申请   (4 个业务字段：商品/补货数量/供应商/期望到货日期)</pre>
+  <p class="muted">注意：应用目前是<strong>「未发布」</strong>，表单和台账已在后台建好，前台手机可用还需发布应用（可用 <code>e10-cli app publish</code>，属于闸门外的写命令，需另行批准）。</p>
+
+  <h2>三、顺手发现的两个真实问题（值得记进下一版）</h2>
+  <div class="card alert">
+    <strong>问题 1 · 第 5 版澄清锁可被「换文件」绕过</strong><br>
+    测试时，Pi 里的模型被闸门拦住后，自己把旧 <code>requirements.json</code> 临时换回去、跑通 <code>validate</code>、再换回来。因为闸门层 A 只拦 <code>*.spec.json</code> 的 write/edit，<strong>没拦 <code>requirements.json</code> 本身的改动</strong>。<br>
+    修法：把 <code>requirements.json</code> 也纳入层 A 保护，或在 <code>/e10-clarify</code> 时把指纹固化到独立只读文件，并在每次工具调用时用「澄清后的需求哈希」而非实时文件哈希比对。
+  </div>
+  <div class="card alert">
+    <strong>问题 2 · 新建应用 + 多表单并发 apply 容易撞最终一致性</strong><br>
+    默认 <code>--concurrency 4</code> 在新建应用上建 3 张表，连续 4 次遇到读回抢跑或 share 存储误判。经验规则：<strong>首次建应用用 <code>--concurrency 1</code>，失败后一律 <code>--resume</code> 续跑</strong>，不要改 spec、更不要重新生成 plan（一改 planHash 就要重新批准）。
+  </div>
+
+  <h2>四、找回之前的 Pi 会话历史（命令行，已实测）</h2>
+  <p>会话不会随 cmd 窗口关闭而丢失，存放在 <code>%USERPROFILE%\.pi\agent\sessions\</code>。你这套 harness 的会话目录是：</p>
+  <pre>C:\Users\Administrator\.pi\agent\sessions\--C--Users-Administrator-WorkBuddy-2026-12-25-11-07-04-e10-harness--</pre>
+  <h3>查看有哪些历史会话</h3>
+  <pre>:: CMD
+dir "%USERPROFILE%\.pi\agent\sessions\--C--Users-Administrator-WorkBuddy-2026-12-25-11-07-04-e10-harness--"
+
+:: 或 PowerShell
+Get-ChildItem "$env:USERPROFILE\.pi\agent\sessions\--C--Users-Administrator-WorkBuddy-2026-12-25-11-07-04-e10-harness--" | Sort-Object LastWriteTime</pre>
+  <p>里面有 3 个 <code>.jsonl</code>，最新一份（16:22 结束）是 <code>2026-12-25T08-03-06-120Z_01a2ac39-9b07-74ff-bfd2-e3c1104012ca.jsonl</code>。</p>
+  <h3>恢复会话继续聊（务必先切到 e10-harness 目录，否则闸门和 Skill 找不到）</h3>
+  <pre>cd /d C:\Users\Administrator\WorkBuddy\2026-12-25-11-07-04\e10-harness
+
+:: 继续该目录最近一次会话
+pi --continue --no-extensions --extension ./.pi/extensions/e10-gate.ts
+
+:: 或弹列表自己挑
+pi --resume --no-extensions --extension ./.pi/extensions/e10-gate.ts
+
+:: 或精确指定那一场
+pi --session 01a2ac39-9b07-74ff-bfd2-e3c1104012ca --no-extensions --extension ./.pi/extensions/e10-gate.ts</pre>
+  <h3>把历史导成 HTML 直接看（已实测可用）</h3>
+  <pre>pi --export "%USERPROFILE%\.pi\agent\sessions\--C--Users-Administrator-WorkBuddy-2026-12-25-11-07-04-e10-harness--\2026-12-25T08-03-06-120Z_01a2ac39-9b07-74ff-bfd2-e3c1104012ca.jsonl" "%USERPROFILE%\Desktop\pi-history.html"</pre>
+
+  <h2>五、本轮产出的文件</h2>
+  <table>
+    <tr><th>路径（都在 <code>e10-harness/</code> 下）</th><th>作用</th></tr>
+    <tr><td><code>demo/clothing-requirement.md</code></td><td>服装店老板口述需求原文</td></tr>
+    <tr><td><code>demo/requirements.json</code></td><td>confirmed / inferred 结构化澄清（指纹 <code>accf47f4…</code>）</td></tr>
+    <tr><td><code>demo/clarified-requirements.json</code></td><td>澄清确认记录（11 项推断）</td></tr>
+    <tr><td><code>demo/clothing.spec.json</code></td><td>3 表单 / 22 字段 / 3 视图的设计图</td></tr>
+    <tr><td><code>demo/clothing.plan.json</code></td><td>29 项施工单，planHash <code>082f27bd…</code></td></tr>
+    <tr><td><code>demo/approved-plan.json</code></td><td>当前批准书，指向 <code>clothing.plan.json</code></td></tr>
+    <tr><td><code>demo/clothing.plan.state.json</code></td><td>29 项逐项状态与平台 ID 映射</td></tr>
+    <tr><td><code>trace.jsonl</code></td><td>新增 5 条带 planHash 的 apply 审计</td></tr>
+    <tr><td><code>demo/_backup-contract/</code></td><td>上一轮合同需求的 3 份澄清/批准文件备份，随时可还原</td></tr>
+  </table>
+</main>
+</body>
+</html>

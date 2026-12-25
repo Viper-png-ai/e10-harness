@@ -1,0 +1,12 @@
+{"time":"2026-12-25T07:44:06.509Z","cmd":"e10-cli spec apply --plan @C:\\Users\\Administrator\\WorkBuddy\\2026-12-25-11-07-04\\e10-harness\\demo\\forms.plan.json"}
+{"time":"2026-12-25T07:44:08.057Z","cmd":"e10-cli spec apply --plan '@C:\\Users\\Administrator\\WorkBuddy\\2026-12-25-11-07-04\\e10-harness\\demo\\forms.plan.json'"}
+{"time":"2026-12-25T07:49:36.809Z","cmd":"e10-cli spec apply --plan @C:\\Users\\Administrator\\WorkBuddy\\2026-12-25-11-07-04\\e10-harness\\demo\\forms.plan.json","planHash":"bd3c84a82e35045b15a5ba3f248f4095e7f2439c9c8a7fe3607aca8a11d4e22a"}
+{"time":"2026-12-25T07:49:57.388Z","cmd":"e10-cli spec apply --plan @C:\\Users\\Administrator\\WorkBuddy\\2026-12-25-11-07-04\\e10-harness\\demo\\forms.plan.json","planHash":"bd3c84a82e35045b15a5ba3f248f4095e7f2439c9c8a7fe3607aca8a11d4e22a"}
+{"time":"2026-12-25T07:49:57.398Z","cmd":"e10-cli spec apply --plan @C:\\Users\\Administrator\\WorkBuddy\\2026-12-25-11-07-04\\e10-harness\\demo\\forms.plan.json","planHash":"bd3c84a82e35045b15a5ba3f248f4095e7f2439c9c8a7fe3607aca8a11d4e22a"}
+{"time":"2026-12-25T07:57:00.447Z","cmd":"e10-cli spec apply --plan @C:\\Users\\Administrator\\WorkBuddy\\2026-12-25-11-07-04\\e10-harness\\demo\\complaint.plan.json","planHash":"2f3f0628704dc63d8e5e9f0675e5a35d0b8bf8afe279b39e999fa046f303acc8"}
+{"time":"2026-12-25T08:20:20.640Z","cmd":"cd \"C:/Users/Administrator/WorkBuddy/2026-12-25-11-07-04/e10-harness\" && e10-cli spec apply --plan @demo/complaint.plan.json","planHash":"aed7b3b205cb536b6653189051e648e3dd3dff60f773e3e4c83d2d61a6ef65e0"}
+{"time":"2026-12-25T08:48:27.036Z","cmd":"e10-cli spec apply --plan @demo/clothing.plan.json","planHash":"082f27bd395bfc3de63bc63479cd932c001a4e504c7b0d9687bf0a0a8f06640c"}
+{"time":"2026-12-25T08:51:17.505Z","cmd":"e10-cli spec apply --plan @demo/clothing.plan.json --resume --concurrency 1","planHash":"082f27bd395bfc3de63bc63479cd932c001a4e504c7b0d9687bf0a0a8f06640c"}
+{"time":"2026-12-25T08:52:31.497Z","cmd":"e10-cli spec apply --plan @demo/clothing.plan.json --resume --concurrency 1","planHash":"082f27bd395bfc3de63bc63479cd932c001a4e504c7b0d9687bf0a0a8f06640c"}
+{"time":"2026-12-25T08:52:56.142Z","cmd":"e10-cli spec apply --plan @demo/clothing.plan.json --resume --concurrency 1","planHash":"082f27bd395bfc3de63bc63479cd932c001a4e504c7b0d9687bf0a0a8f06640c"}
+{"time":"2026-12-25T08:53:22.669Z","cmd":"e10-cli spec apply --plan @demo/clothing.plan.json --resume --concurrency 1","planHash":"082f27bd395bfc3de63bc63479cd932c001a4e504c7b0d9687bf0a0a8f06640c"}

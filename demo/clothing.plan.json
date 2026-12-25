@@ -1,0 +1,1466 @@
+{
+  "schemaVersion": "e10.plan/v1",
+  "specSchemaVersion": "e10.app-spec/v1",
+  "spec": {
+    "schemaVersion": "e10.app-spec/v1",
+    "app": {
+      "key": "shangyifang",
+      "name": "尚衣坊门店管理",
+      "description": "尚衣坊女装店商品、销售、补货与台账管理"
+    },
+    "forms": [
+      {
+        "key": "product",
+        "name": "商品档案",
+        "layoutType": "EXCEL",
+        "allowEveryone": true,
+        "fields": [
+          {
+            "key": "code",
+            "componentKey": "Text",
+            "fieldName": "货号",
+            "dataKey": "spbm",
+            "required": true,
+            "refs": []
+          },
+          {
+            "key": "name",
+            "componentKey": "Text",
+            "fieldName": "商品名称",
+            "dataKey": "spmc",
+            "required": true,
+            "refs": []
+          },
+          {
+            "key": "category",
+            "componentKey": "Select",
+            "fieldName": "品类",
+            "dataKey": "splb",
+            "options": [
+              {
+                "name": "连衣裙",
+                "valueKey": 1
+              },
+              {
+                "name": "上衣",
+                "valueKey": 2
+              },
+              {
+                "name": "裤装",
+                "valueKey": 3
+              },
+              {
+                "name": "外套",
+                "valueKey": 4
+              },
+              {
+                "name": "配饰",
+                "valueKey": 5
+              }
+            ],
+            "refs": []
+          },
+          {
+            "key": "size",
+            "componentKey": "Select",
+            "fieldName": "尺码",
+            "dataKey": "cm",
+            "options": [
+              {
+                "name": "S",
+                "valueKey": 1
+              },
+              {
+                "name": "M",
+                "valueKey": 2
+              },
+              {
+                "name": "L",
+                "valueKey": 3
+              },
+              {
+                "name": "XL",
+                "valueKey": 4
+              },
+              {
+                "name": "均码",
+                "valueKey": 5
+              }
+            ],
+            "refs": []
+          },
+          {
+            "key": "color",
+            "componentKey": "Text",
+            "fieldName": "颜色",
+            "dataKey": "ys",
+            "refs": []
+          },
+          {
+            "key": "cost",
+            "componentKey": "Money",
+            "fieldName": "进货价",
+            "dataKey": "jhj",
+            "refs": []
+          },
+          {
+            "key": "tagPrice",
+            "componentKey": "Money",
+            "fieldName": "吊牌价",
+            "dataKey": "dpj",
+            "refs": []
+          },
+          {
+            "key": "salePrice",
+            "componentKey": "Money",
+            "fieldName": "销售价",
+            "dataKey": "xsj",
+            "refs": []
+          },
+          {
+            "key": "stock",
+            "componentKey": "Number",
+            "fieldName": "库存数量",
+            "dataKey": "kcsl",
+            "refs": []
+          }
+        ],
+        "views": [
+          {
+            "key": "stockLedger",
+            "type": "tableView",
+            "name": "库存台账",
+            "displayFields": [
+              "code",
+              "name",
+              "category",
+              "size",
+              "stock"
+            ],
+            "refs": []
+          }
+        ],
+        "permissions": [],
+        "refs": []
+      },
+      {
+        "key": "sale",
+        "name": "销售开单",
+        "layoutType": "FLOW",
+        "allowEveryone": true,
+        "fields": [
+          {
+            "key": "saleDate",
+            "componentKey": "Date",
+            "fieldName": "销售日期",
+            "dataKey": "xsrq",
+            "required": true,
+            "refs": []
+          },
+          {
+            "key": "clerk",
+            "componentKey": "Employee",
+            "fieldName": "导购",
+            "dataKey": "dg",
+            "required": true,
+            "refs": []
+          },
+          {
+            "key": "customer",
+            "componentKey": "Text",
+            "fieldName": "顾客姓名",
+            "dataKey": "hyxm",
+            "refs": []
+          },
+          {
+            "key": "mobile",
+            "componentKey": "Mobile",
+            "fieldName": "手机号",
+            "dataKey": "sjhm",
+            "refs": []
+          },
+          {
+            "key": "product",
+            "componentKey": "Text",
+            "fieldName": "商品",
+            "dataKey": "xssp",
+            "required": true,
+            "refs": []
+          },
+          {
+            "key": "qty",
+            "componentKey": "Number",
+            "fieldName": "件数",
+            "dataKey": "js",
+            "refs": []
+          },
+          {
+            "key": "amount",
+            "componentKey": "Money",
+            "fieldName": "实收金额",
+            "dataKey": "ssje",
+            "required": true,
+            "refs": []
+          },
+          {
+            "key": "payType",
+            "componentKey": "Select",
+            "fieldName": "支付方式",
+            "dataKey": "zffs",
+            "options": [
+              {
+                "name": "微信",
+                "valueKey": 1
+              },
+              {
+                "name": "支付宝",
+                "valueKey": 2
+              },
+              {
+                "name": "现金",
+                "valueKey": 3
+              },
+              {
+                "name": "刷卡",
+                "valueKey": 4
+              }
+            ],
+            "refs": []
+          },
+          {
+            "key": "remark",
+            "componentKey": "TextArea",
+            "fieldName": "备注",
+            "dataKey": "bz",
+            "refs": []
+          }
+        ],
+        "views": [
+          {
+            "key": "saleLedger",
+            "type": "tableView",
+            "name": "销售台账",
+            "displayFields": [
+              "saleDate",
+              "clerk",
+              "customer",
+              "product",
+              "qty",
+              "amount"
+            ],
+            "refs": []
+          }
+        ],
+        "permissions": [],
+        "refs": []
+      },
+      {
+        "key": "restock",
+        "name": "补货申请",
+        "layoutType": "FLOW",
+        "allowEveryone": true,
+        "fields": [
+          {
+            "key": "product",
+            "componentKey": "Text",
+            "fieldName": "商品",
+            "dataKey": "bhsp",
+            "required": true,
+            "refs": []
+          },
+          {
+            "key": "qty",
+            "componentKey": "Number",
+            "fieldName": "补货数量",
+            "dataKey": "bhsl",
+            "required": true,
+            "refs": []
+          },
+          {
+            "key": "supplier",
+            "componentKey": "Text",
+            "fieldName": "供应商",
+            "dataKey": "gys",
+            "refs": []
+          },
+          {
+            "key": "arrivalDate",
+            "componentKey": "Date",
+            "fieldName": "期望到货日期",
+            "dataKey": "qxdhrq",
+            "refs": []
+          }
+        ],
+        "views": [
+          {
+            "key": "restockLedger",
+            "type": "tableView",
+            "name": "补货台账",
+            "displayFields": [
+              "product",
+              "qty",
+              "supplier",
+              "arrivalDate"
+            ],
+            "refs": []
+          }
+        ],
+        "permissions": [],
+        "refs": []
+      }
+    ],
+    "linkages": [],
+    "workflows": []
+  },
+  "specHash": "669fa9829c5713ab910c145e7f720c6f649ba62cd4bb7e14201ef2d0c8abbb56",
+  "origin": {
+    "baseUrl": "https://weapp.eteams.cn",
+    "environmentOrigin": "https://weapp.eteams.cn",
+    "tenantKeyHash": "e935f3c45cde50396423f880c586ae89cf2aa58ba254190dea6c449251823e4d"
+  },
+  "originHash": "2ec31ed249a138fecb9f85f22746d0d0b928b9e800828168f0f5609bb38d2694",
+  "resources": [
+    {
+      "id": "app:shangyifang",
+      "kind": "app",
+      "action": "create",
+      "dependsOn": [],
+      "key": "shangyifang",
+      "label": "尚衣坊门店管理",
+      "target": {
+        "appId": null
+      },
+      "changes": [
+        {
+          "op": "create",
+          "summary": "新建应用「尚衣坊门店管理」"
+        }
+      ],
+      "warnings": [],
+      "blockers": [],
+      "fingerprint": {
+        "before": "8789a34c1dae21abb1ba9f6e48bc1509a29a3d185fd78b6aff7be6b4fcf72614"
+      },
+      "readback": {
+        "kind": "app",
+        "expected": {
+          "exists": true,
+          "name": "尚衣坊门店管理"
+        }
+      },
+      "destructive": false,
+      "writes": 1
+    },
+    {
+      "id": "form:product",
+      "kind": "form",
+      "action": "create",
+      "dependsOn": [
+        "app:shangyifang"
+      ],
+      "key": "product",
+      "label": "商品档案",
+      "formKey": "product",
+      "target": {
+        "appId": "",
+        "objId": "",
+        "formId": ""
+      },
+      "changes": [
+        {
+          "op": "create",
+          "summary": "新建表单「商品档案」（EXCEL，9 个主字段）"
+        }
+      ],
+      "warnings": [],
+      "blockers": [],
+      "fingerprint": {
+        "before": "763b7d62e8c3cf8bb365b9710aad09590909063859ff953a667d2b55b8d97a19"
+      },
+      "readback": {
+        "kind": "form",
+        "expected": {
+          "exists": true,
+          "name": "商品档案",
+          "layoutType": "EXCEL"
+        }
+      },
+      "destructive": false,
+      "writes": 2
+    },
+    {
+      "id": "field:product/code",
+      "kind": "field",
+      "action": "create",
+      "dependsOn": [
+        "form:product"
+      ],
+      "key": "code",
+      "label": "货号",
+      "formKey": "product",
+      "fieldKey": "code",
+      "target": {},
+      "changes": [
+        {
+          "op": "create",
+          "summary": "随表单整包创建字段「货号」"
+        }
+      ],
+      "warnings": [],
+      "blockers": [],
+      "fingerprint": {
+        "before": "e39f603a5ebcff23859d200f9c9dc20f6c19d48aa185d09445bd42e31abcc3ff"
+      },
+      "readback": {
+        "kind": "field",
+        "expected": {
+          "exists": true,
+          "dataKey": "spbm",
+          "fieldName": "货号",
+          "componentKey": "Text"
+        }
+      },
+      "destructive": false,
+      "writes": 0,
+      "bundledBy": "form:product"
+    },
+    {
+      "id": "field:product/name",
+      "kind": "field",
+      "action": "create",
+      "dependsOn": [
+        "form:product"
+      ],
+      "key": "name",
+      "label": "商品名称",
+      "formKey": "product",
+      "fieldKey": "name",
+      "target": {},
+      "changes": [
+        {
+          "op": "create",
+          "summary": "随表单整包创建字段「商品名称」"
+        }
+      ],
+      "warnings": [],
+      "blockers": [],
+      "fingerprint": {
+        "before": "e39f603a5ebcff23859d200f9c9dc20f6c19d48aa185d09445bd42e31abcc3ff"
+      },
+      "readback": {
+        "kind": "field",
+        "expected": {
+          "exists": true,
+          "dataKey": "spmc",
+          "fieldName": "商品名称",
+          "componentKey": "Text"
+        }
+      },
+      "destructive": false,
+      "writes": 0,
+      "bundledBy": "form:product"
+    },
+    {
+      "id": "field:product/category",
+      "kind": "field",
+      "action": "create",
+      "dependsOn": [
+        "form:product"
+      ],
+      "key": "category",
+      "label": "品类",
+      "formKey": "product",
+      "fieldKey": "category",
+      "target": {},
+      "changes": [
+        {
+          "op": "create",
+          "summary": "随表单整包创建字段「品类」"
+        }
+      ],
+      "warnings": [],
+      "blockers": [],
+      "fingerprint": {
+        "before": "e39f603a5ebcff23859d200f9c9dc20f6c19d48aa185d09445bd42e31abcc3ff"
+      },
+      "readback": {
+        "kind": "field",
+        "expected": {
+          "exists": true,
+          "dataKey": "splb",
+          "fieldName": "品类",
+          "componentKey": "Select",
+          "options": [
+            {
+              "name": "连衣裙",
+              "valueKey": 1
+            },
+            {
+              "name": "上衣",
+              "valueKey": 2
+            },
+            {
+              "name": "裤装",
+              "valueKey": 3
+            },
+            {
+              "name": "外套",
+              "valueKey": 4
+            },
+            {
+              "name": "配饰",
+              "valueKey": 5
+            }
+          ]
+        }
+      },
+      "destructive": false,
+      "writes": 0,
+      "bundledBy": "form:product"
+    },
+    {
+      "id": "field:product/size",
+      "kind": "field",
+      "action": "create",
+      "dependsOn": [
+        "form:product"
+      ],
+      "key": "size",
+      "label": "尺码",
+      "formKey": "product",
+      "fieldKey": "size",
+      "target": {},
+      "changes": [
+        {
+          "op": "create",
+          "summary": "随表单整包创建字段「尺码」"
+        }
+      ],
+      "warnings": [],
+      "blockers": [],
+      "fingerprint": {
+        "before": "e39f603a5ebcff23859d200f9c9dc20f6c19d48aa185d09445bd42e31abcc3ff"
+      },
+      "readback": {
+        "kind": "field",
+        "expected": {
+          "exists": true,
+          "dataKey": "cm",
+          "fieldName": "尺码",
+          "componentKey": "Select",
+          "options": [
+            {
+              "name": "S",
+              "valueKey": 1
+            },
+            {
+              "name": "M",
+              "valueKey": 2
+            },
+            {
+              "name": "L",
+              "valueKey": 3
+            },
+            {
+              "name": "XL",
+              "valueKey": 4
+            },
+            {
+              "name": "均码",
+              "valueKey": 5
+            }
+          ]
+        }
+      },
+      "destructive": false,
+      "writes": 0,
+      "bundledBy": "form:product"
+    },
+    {
+      "id": "field:product/color",
+      "kind": "field",
+      "action": "create",
+      "dependsOn": [
+        "form:product"
+      ],
+      "key": "color",
+      "label": "颜色",
+      "formKey": "product",
+      "fieldKey": "color",
+      "target": {},
+      "changes": [
+        {
+          "op": "create",
+          "summary": "随表单整包创建字段「颜色」"
+        }
+      ],
+      "warnings": [],
+      "blockers": [],
+      "fingerprint": {
+        "before": "e39f603a5ebcff23859d200f9c9dc20f6c19d48aa185d09445bd42e31abcc3ff"
+      },
+      "readback": {
+        "kind": "field",
+        "expected": {
+          "exists": true,
+          "dataKey": "ys",
+          "fieldName": "颜色",
+          "componentKey": "Text"
+        }
+      },
+      "destructive": false,
+      "writes": 0,
+      "bundledBy": "form:product"
+    },
+    {
+      "id": "field:product/cost",
+      "kind": "field",
+      "action": "create",
+      "dependsOn": [
+        "form:product"
+      ],
+      "key": "cost",
+      "label": "进货价",
+      "formKey": "product",
+      "fieldKey": "cost",
+      "target": {},
+      "changes": [
+        {
+          "op": "create",
+          "summary": "随表单整包创建字段「进货价」"
+        }
+      ],
+      "warnings": [],
+      "blockers": [],
+      "fingerprint": {
+        "before": "e39f603a5ebcff23859d200f9c9dc20f6c19d48aa185d09445bd42e31abcc3ff"
+      },
+      "readback": {
+        "kind": "field",
+        "expected": {
+          "exists": true,
+          "dataKey": "jhj",
+          "fieldName": "进货价",
+          "componentKey": "Money"
+        }
+      },
+      "destructive": false,
+      "writes": 0,
+      "bundledBy": "form:product"
+    },
+    {
+      "id": "field:product/tagPrice",
+      "kind": "field",
+      "action": "create",
+      "dependsOn": [
+        "form:product"
+      ],
+      "key": "tagPrice",
+      "label": "吊牌价",
+      "formKey": "product",
+      "fieldKey": "tagPrice",
+      "target": {},
+      "changes": [
+        {
+          "op": "create",
+          "summary": "随表单整包创建字段「吊牌价」"
+        }
+      ],
+      "warnings": [],
+      "blockers": [],
+      "fingerprint": {
+        "before": "e39f603a5ebcff23859d200f9c9dc20f6c19d48aa185d09445bd42e31abcc3ff"
+      },
+      "readback": {
+        "kind": "field",
+        "expected": {
+          "exists": true,
+          "dataKey": "dpj",
+          "fieldName": "吊牌价",
+          "componentKey": "Money"
+        }
+      },
+      "destructive": false,
+      "writes": 0,
+      "bundledBy": "form:product"
+    },
+    {
+      "id": "field:product/salePrice",
+      "kind": "field",
+      "action": "create",
+      "dependsOn": [
+        "form:product"
+      ],
+      "key": "salePrice",
+      "label": "销售价",
+      "formKey": "product",
+      "fieldKey": "salePrice",
+      "target": {},
+      "changes": [
+        {
+          "op": "create",
+          "summary": "随表单整包创建字段「销售价」"
+        }
+      ],
+      "warnings": [],
+      "blockers": [],
+      "fingerprint": {
+        "before": "e39f603a5ebcff23859d200f9c9dc20f6c19d48aa185d09445bd42e31abcc3ff"
+      },
+      "readback": {
+        "kind": "field",
+        "expected": {
+          "exists": true,
+          "dataKey": "xsj",
+          "fieldName": "销售价",
+          "componentKey": "Money"
+        }
+      },
+      "destructive": false,
+      "writes": 0,
+      "bundledBy": "form:product"
+    },
+    {
+      "id": "field:product/stock",
+      "kind": "field",
+      "action": "create",
+      "dependsOn": [
+        "form:product"
+      ],
+      "key": "stock",
+      "label": "库存数量",
+      "formKey": "product",
+      "fieldKey": "stock",
+      "target": {},
+      "changes": [
+        {
+          "op": "create",
+          "summary": "随表单整包创建字段「库存数量」"
+        }
+      ],
+      "warnings": [],
+      "blockers": [],
+      "fingerprint": {
+        "before": "e39f603a5ebcff23859d200f9c9dc20f6c19d48aa185d09445bd42e31abcc3ff"
+      },
+      "readback": {
+        "kind": "field",
+        "expected": {
+          "exists": true,
+          "dataKey": "kcsl",
+          "fieldName": "库存数量",
+          "componentKey": "Number"
+        }
+      },
+      "destructive": false,
+      "writes": 0,
+      "bundledBy": "form:product"
+    },
+    {
+      "id": "view:product/stockLedger",
+      "kind": "view",
+      "action": "create",
+      "dependsOn": [
+        "form:product",
+        "field:product/code",
+        "field:product/name",
+        "field:product/category",
+        "field:product/size",
+        "field:product/stock"
+      ],
+      "key": "stockLedger",
+      "label": "库存台账",
+      "formKey": "product",
+      "viewKey": "stockLedger",
+      "target": {},
+      "changes": [
+        {
+          "op": "create",
+          "summary": "新建台账视图「库存台账」"
+        }
+      ],
+      "warnings": [],
+      "blockers": [],
+      "fingerprint": {
+        "before": "e39f603a5ebcff23859d200f9c9dc20f6c19d48aa185d09445bd42e31abcc3ff"
+      },
+      "readback": {
+        "kind": "view",
+        "expected": {
+          "exists": true,
+          "name": "库存台账",
+          "type": "tableView"
+        }
+      },
+      "destructive": false,
+      "writes": 3
+    },
+    {
+      "id": "form:sale",
+      "kind": "form",
+      "action": "create",
+      "dependsOn": [
+        "app:shangyifang"
+      ],
+      "key": "sale",
+      "label": "销售开单",
+      "formKey": "sale",
+      "target": {
+        "appId": "",
+        "objId": "",
+        "formId": ""
+      },
+      "changes": [
+        {
+          "op": "create",
+          "summary": "新建表单「销售开单」（FLOW，9 个主字段）"
+        }
+      ],
+      "warnings": [],
+      "blockers": [],
+      "fingerprint": {
+        "before": "763b7d62e8c3cf8bb365b9710aad09590909063859ff953a667d2b55b8d97a19"
+      },
+      "readback": {
+        "kind": "form",
+        "expected": {
+          "exists": true,
+          "name": "销售开单",
+          "layoutType": "FLOW"
+        }
+      },
+      "destructive": false,
+      "writes": 2
+    },
+    {
+      "id": "field:sale/saleDate",
+      "kind": "field",
+      "action": "create",
+      "dependsOn": [
+        "form:sale"
+      ],
+      "key": "saleDate",
+      "label": "销售日期",
+      "formKey": "sale",
+      "fieldKey": "saleDate",
+      "target": {},
+      "changes": [
+        {
+          "op": "create",
+          "summary": "随表单整包创建字段「销售日期」"
+        }
+      ],
+      "warnings": [],
+      "blockers": [],
+      "fingerprint": {
+        "before": "e39f603a5ebcff23859d200f9c9dc20f6c19d48aa185d09445bd42e31abcc3ff"
+      },
+      "readback": {
+        "kind": "field",
+        "expected": {
+          "exists": true,
+          "dataKey": "xsrq",
+          "fieldName": "销售日期",
+          "componentKey": "Date"
+        }
+      },
+      "destructive": false,
+      "writes": 0,
+      "bundledBy": "form:sale"
+    },
+    {
+      "id": "field:sale/clerk",
+      "kind": "field",
+      "action": "create",
+      "dependsOn": [
+        "form:sale"
+      ],
+      "key": "clerk",
+      "label": "导购",
+      "formKey": "sale",
+      "fieldKey": "clerk",
+      "target": {},
+      "changes": [
+        {
+          "op": "create",
+          "summary": "随表单整包创建字段「导购」"
+        }
+      ],
+      "warnings": [],
+      "blockers": [],
+      "fingerprint": {
+        "before": "e39f603a5ebcff23859d200f9c9dc20f6c19d48aa185d09445bd42e31abcc3ff"
+      },
+      "readback": {
+        "kind": "field",
+        "expected": {
+          "exists": true,
+          "dataKey": "dg",
+          "fieldName": "导购",
+          "componentKey": "Employee"
+        }
+      },
+      "destructive": false,
+      "writes": 0,
+      "bundledBy": "form:sale"
+    },
+    {
+      "id": "field:sale/customer",
+      "kind": "field",
+      "action": "create",
+      "dependsOn": [
+        "form:sale"
+      ],
+      "key": "customer",
+      "label": "顾客姓名",
+      "formKey": "sale",
+      "fieldKey": "customer",
+      "target": {},
+      "changes": [
+        {
+          "op": "create",
+          "summary": "随表单整包创建字段「顾客姓名」"
+        }
+      ],
+      "warnings": [],
+      "blockers": [],
+      "fingerprint": {
+        "before": "e39f603a5ebcff23859d200f9c9dc20f6c19d48aa185d09445bd42e31abcc3ff"
+      },
+      "readback": {
+        "kind": "field",
+        "expected": {
+          "exists": true,
+          "dataKey": "hyxm",
+          "fieldName": "顾客姓名",
+          "componentKey": "Text"
+        }
+      },
+      "destructive": false,
+      "writes": 0,
+      "bundledBy": "form:sale"
+    },
+    {
+      "id": "field:sale/mobile",
+      "kind": "field",
+      "action": "create",
+      "dependsOn": [
+        "form:sale"
+      ],
+      "key": "mobile",
+      "label": "手机号",
+      "formKey": "sale",
+      "fieldKey": "mobile",
+      "target": {},
+      "changes": [
+        {
+          "op": "create",
+          "summary": "随表单整包创建字段「手机号」"
+        }
+      ],
+      "warnings": [],
+      "blockers": [],
+      "fingerprint": {
+        "before": "e39f603a5ebcff23859d200f9c9dc20f6c19d48aa185d09445bd42e31abcc3ff"
+      },
+      "readback": {
+        "kind": "field",
+        "expected": {
+          "exists": true,
+          "dataKey": "sjhm",
+          "fieldName": "手机号",
+          "componentKey": "Mobile"
+        }
+      },
+      "destructive": false,
+      "writes": 0,
+      "bundledBy": "form:sale"
+    },
+    {
+      "id": "field:sale/product",
+      "kind": "field",
+      "action": "create",
+      "dependsOn": [
+        "form:sale"
+      ],
+      "key": "product",
+      "label": "商品",
+      "formKey": "sale",
+      "fieldKey": "product",
+      "target": {},
+      "changes": [
+        {
+          "op": "create",
+          "summary": "随表单整包创建字段「商品」"
+        }
+      ],
+      "warnings": [],
+      "blockers": [],
+      "fingerprint": {
+        "before": "e39f603a5ebcff23859d200f9c9dc20f6c19d48aa185d09445bd42e31abcc3ff"
+      },
+      "readback": {
+        "kind": "field",
+        "expected": {
+          "exists": true,
+          "dataKey": "xssp",
+          "fieldName": "商品",
+          "componentKey": "Text"
+        }
+      },
+      "destructive": false,
+      "writes": 0,
+      "bundledBy": "form:sale"
+    },
+    {
+      "id": "field:sale/qty",
+      "kind": "field",
+      "action": "create",
+      "dependsOn": [
+        "form:sale"
+      ],
+      "key": "qty",
+      "label": "件数",
+      "formKey": "sale",
+      "fieldKey": "qty",
+      "target": {},
+      "changes": [
+        {
+          "op": "create",
+          "summary": "随表单整包创建字段「件数」"
+        }
+      ],
+      "warnings": [],
+      "blockers": [],
+      "fingerprint": {
+        "before": "e39f603a5ebcff23859d200f9c9dc20f6c19d48aa185d09445bd42e31abcc3ff"
+      },
+      "readback": {
+        "kind": "field",
+        "expected": {
+          "exists": true,
+          "dataKey": "js",
+          "fieldName": "件数",
+          "componentKey": "Number"
+        }
+      },
+      "destructive": false,
+      "writes": 0,
+      "bundledBy": "form:sale"
+    },
+    {
+      "id": "field:sale/amount",
+      "kind": "field",
+      "action": "create",
+      "dependsOn": [
+        "form:sale"
+      ],
+      "key": "amount",
+      "label": "实收金额",
+      "formKey": "sale",
+      "fieldKey": "amount",
+      "target": {},
+      "changes": [
+        {
+          "op": "create",
+          "summary": "随表单整包创建字段「实收金额」"
+        }
+      ],
+      "warnings": [],
+      "blockers": [],
+      "fingerprint": {
+        "before": "e39f603a5ebcff23859d200f9c9dc20f6c19d48aa185d09445bd42e31abcc3ff"
+      },
+      "readback": {
+        "kind": "field",
+        "expected": {
+          "exists": true,
+          "dataKey": "ssje",
+          "fieldName": "实收金额",
+          "componentKey": "Money"
+        }
+      },
+      "destructive": false,
+      "writes": 0,
+      "bundledBy": "form:sale"
+    },
+    {
+      "id": "field:sale/payType",
+      "kind": "field",
+      "action": "create",
+      "dependsOn": [
+        "form:sale"
+      ],
+      "key": "payType",
+      "label": "支付方式",
+      "formKey": "sale",
+      "fieldKey": "payType",
+      "target": {},
+      "changes": [
+        {
+          "op": "create",
+          "summary": "随表单整包创建字段「支付方式」"
+        }
+      ],
+      "warnings": [],
+      "blockers": [],
+      "fingerprint": {
+        "before": "e39f603a5ebcff23859d200f9c9dc20f6c19d48aa185d09445bd42e31abcc3ff"
+      },
+      "readback": {
+        "kind": "field",
+        "expected": {
+          "exists": true,
+          "dataKey": "zffs",
+          "fieldName": "支付方式",
+          "componentKey": "Select",
+          "options": [
+            {
+              "name": "微信",
+              "valueKey": 1
+            },
+            {
+              "name": "支付宝",
+              "valueKey": 2
+            },
+            {
+              "name": "现金",
+              "valueKey": 3
+            },
+            {
+              "name": "刷卡",
+              "valueKey": 4
+            }
+          ]
+        }
+      },
+      "destructive": false,
+      "writes": 0,
+      "bundledBy": "form:sale"
+    },
+    {
+      "id": "field:sale/remark",
+      "kind": "field",
+      "action": "create",
+      "dependsOn": [
+        "form:sale"
+      ],
+      "key": "remark",
+      "label": "备注",
+      "formKey": "sale",
+      "fieldKey": "remark",
+      "target": {},
+      "changes": [
+        {
+          "op": "create",
+          "summary": "随表单整包创建字段「备注」"
+        }
+      ],
+      "warnings": [],
+      "blockers": [],
+      "fingerprint": {
+        "before": "e39f603a5ebcff23859d200f9c9dc20f6c19d48aa185d09445bd42e31abcc3ff"
+      },
+      "readback": {
+        "kind": "field",
+        "expected": {
+          "exists": true,
+          "dataKey": "bz",
+          "fieldName": "备注",
+          "componentKey": "TextArea"
+        }
+      },
+      "destructive": false,
+      "writes": 0,
+      "bundledBy": "form:sale"
+    },
+    {
+      "id": "view:sale/saleLedger",
+      "kind": "view",
+      "action": "create",
+      "dependsOn": [
+        "form:sale",
+        "field:sale/saleDate",
+        "field:sale/clerk",
+        "field:sale/customer",
+        "field:sale/product",
+        "field:sale/qty",
+        "field:sale/amount"
+      ],
+      "key": "saleLedger",
+      "label": "销售台账",
+      "formKey": "sale",
+      "viewKey": "saleLedger",
+      "target": {},
+      "changes": [
+        {
+          "op": "create",
+          "summary": "新建台账视图「销售台账」"
+        }
+      ],
+      "warnings": [],
+      "blockers": [],
+      "fingerprint": {
+        "before": "e39f603a5ebcff23859d200f9c9dc20f6c19d48aa185d09445bd42e31abcc3ff"
+      },
+      "readback": {
+        "kind": "view",
+        "expected": {
+          "exists": true,
+          "name": "销售台账",
+          "type": "tableView"
+        }
+      },
+      "destructive": false,
+      "writes": 3
+    },
+    {
+      "id": "form:restock",
+      "kind": "form",
+      "action": "create",
+      "dependsOn": [
+        "app:shangyifang"
+      ],
+      "key": "restock",
+      "label": "补货申请",
+      "formKey": "restock",
+      "target": {
+        "appId": "",
+        "objId": "",
+        "formId": ""
+      },
+      "changes": [
+        {
+          "op": "create",
+          "summary": "新建表单「补货申请」（FLOW，4 个主字段）"
+        }
+      ],
+      "warnings": [],
+      "blockers": [],
+      "fingerprint": {
+        "before": "763b7d62e8c3cf8bb365b9710aad09590909063859ff953a667d2b55b8d97a19"
+      },
+      "readback": {
+        "kind": "form",
+        "expected": {
+          "exists": true,
+          "name": "补货申请",
+          "layoutType": "FLOW"
+        }
+      },
+      "destructive": false,
+      "writes": 2
+    },
+    {
+      "id": "field:restock/product",
+      "kind": "field",
+      "action": "create",
+      "dependsOn": [
+        "form:restock"
+      ],
+      "key": "product",
+      "label": "商品",
+      "formKey": "restock",
+      "fieldKey": "product",
+      "target": {},
+      "changes": [
+        {
+          "op": "create",
+          "summary": "随表单整包创建字段「商品」"
+        }
+      ],
+      "warnings": [],
+      "blockers": [],
+      "fingerprint": {
+        "before": "e39f603a5ebcff23859d200f9c9dc20f6c19d48aa185d09445bd42e31abcc3ff"
+      },
+      "readback": {
+        "kind": "field",
+        "expected": {
+          "exists": true,
+          "dataKey": "bhsp",
+          "fieldName": "商品",
+          "componentKey": "Text"
+        }
+      },
+      "destructive": false,
+      "writes": 0,
+      "bundledBy": "form:restock"
+    },
+    {
+      "id": "field:restock/qty",
+      "kind": "field",
+      "action": "create",
+      "dependsOn": [
+        "form:restock"
+      ],
+      "key": "qty",
+      "label": "补货数量",
+      "formKey": "restock",
+      "fieldKey": "qty",
+      "target": {},
+      "changes": [
+        {
+          "op": "create",
+          "summary": "随表单整包创建字段「补货数量」"
+        }
+      ],
+      "warnings": [],
+      "blockers": [],
+      "fingerprint": {
+        "before": "e39f603a5ebcff23859d200f9c9dc20f6c19d48aa185d09445bd42e31abcc3ff"
+      },
+      "readback": {
+        "kind": "field",
+        "expected": {
+          "exists": true,
+          "dataKey": "bhsl",
+          "fieldName": "补货数量",
+          "componentKey": "Number"
+        }
+      },
+      "destructive": false,
+      "writes": 0,
+      "bundledBy": "form:restock"
+    },
+    {
+      "id": "field:restock/supplier",
+      "kind": "field",
+      "action": "create",
+      "dependsOn": [
+        "form:restock"
+      ],
+      "key": "supplier",
+      "label": "供应商",
+      "formKey": "restock",
+      "fieldKey": "supplier",
+      "target": {},
+      "changes": [
+        {
+          "op": "create",
+          "summary": "随表单整包创建字段「供应商」"
+        }
+      ],
+      "warnings": [],
+      "blockers": [],
+      "fingerprint": {
+        "before": "e39f603a5ebcff23859d200f9c9dc20f6c19d48aa185d09445bd42e31abcc3ff"
+      },
+      "readback": {
+        "kind": "field",
+        "expected": {
+          "exists": true,
+          "dataKey": "gys",
+          "fieldName": "供应商",
+          "componentKey": "Text"
+        }
+      },
+      "destructive": false,
+      "writes": 0,
+      "bundledBy": "form:restock"
+    },
+    {
+      "id": "field:restock/arrivalDate",
+      "kind": "field",
+      "action": "create",
+      "dependsOn": [
+        "form:restock"
+      ],
+      "key": "arrivalDate",
+      "label": "期望到货日期",
+      "formKey": "restock",
+      "fieldKey": "arrivalDate",
+      "target": {},
+      "changes": [
+        {
+          "op": "create",
+          "summary": "随表单整包创建字段「期望到货日期」"
+        }
+      ],
+      "warnings": [],
+      "blockers": [],
+      "fingerprint": {
+        "before": "e39f603a5ebcff23859d200f9c9dc20f6c19d48aa185d09445bd42e31abcc3ff"
+      },
+      "readback": {
+        "kind": "field",
+        "expected": {
+          "exists": true,
+          "dataKey": "qxdhrq",
+          "fieldName": "期望到货日期",
+          "componentKey": "Date"
+        }
+      },
+      "destructive": false,
+      "writes": 0,
+      "bundledBy": "form:restock"
+    },
+    {
+      "id": "view:restock/restockLedger",
+      "kind": "view",
+      "action": "create",
+      "dependsOn": [
+        "form:restock",
+        "field:restock/product",
+        "field:restock/qty",
+        "field:restock/supplier",
+        "field:restock/arrivalDate"
+      ],
+      "key": "restockLedger",
+      "label": "补货台账",
+      "formKey": "restock",
+      "viewKey": "restockLedger",
+      "target": {},
+      "changes": [
+        {
+          "op": "create",
+          "summary": "新建台账视图「补货台账」"
+        }
+      ],
+      "warnings": [],
+      "blockers": [],
+      "fingerprint": {
+        "before": "e39f603a5ebcff23859d200f9c9dc20f6c19d48aa185d09445bd42e31abcc3ff"
+      },
+      "readback": {
+        "kind": "view",
+        "expected": {
+          "exists": true,
+          "name": "补货台账",
+          "type": "tableView"
+        }
+      },
+      "destructive": false,
+      "writes": 3
+    }
+  ],
+  "registry": {},
+  "impact": {
+    "creates": 29,
+    "adds": 0,
+    "noops": 0,
+    "blockers": 0,
+    "destroys": 0,
+    "destructive": false,
+    "formsCreated": [
+      "product",
+      "sale",
+      "restock"
+    ],
+    "existingFormsTouched": [],
+    "autoGrantsRemoved": [],
+    "writesEstimated": 16,
+    "byKind": {
+      "app": 1,
+      "form": 3,
+      "field": 22,
+      "view": 3
+    }
+  },
+  "canApply": true,
+  "blockers": [],
+  "mutationStarted": false,
+  "planHash": "082f27bd395bfc3de63bc63479cd932c001a4e504c7b0d9687bf0a0a8f06640c",
+  "generatedAt": "2026-12-25T08:48:13.065Z",
+  "cliVersion": "1.8.24"
+}

@@ -1,0 +1,16 @@
+{
+  "exists": false,
+  "matches": 0,
+  "objId": "",
+  "formId": "",
+  "name": "",
+  "layoutType": "",
+  "fields": [],
+  "detailTables": [],
+  "views": [],
+  "rights": {
+    "createRightList": [],
+    "dataRightList": []
+  },
+  "linkages": []
+}

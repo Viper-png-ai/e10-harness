@@ -1,0 +1,91 @@
+{
+  "schemaVersion": "e10.app-spec/v1",
+  "app": {
+    "key": "shangyifang",
+    "name": "尚衣坊门店管理",
+    "description": "尚衣坊女装店商品、销售、补货与台账管理"
+  },
+  "forms": [
+    {
+      "key": "product",
+      "name": "商品档案",
+      "layoutType": "EXCEL",
+      "allowEveryone": true,
+      "fields": [
+        { "key": "code", "componentKey": "Text", "fieldName": "货号", "dataKey": "spbm", "required": true },
+        { "key": "name", "componentKey": "Text", "fieldName": "商品名称", "dataKey": "spmc", "required": true },
+        { "key": "category", "componentKey": "Select", "fieldName": "品类", "dataKey": "splb",
+          "options": [
+            { "name": "连衣裙", "valueKey": 1 },
+            { "name": "上衣", "valueKey": 2 },
+            { "name": "裤装", "valueKey": 3 },
+            { "name": "外套", "valueKey": 4 },
+            { "name": "配饰", "valueKey": 5 }
+          ]
+        },
+        { "key": "size", "componentKey": "Select", "fieldName": "尺码", "dataKey": "cm",
+          "options": [
+            { "name": "S", "valueKey": 1 },
+            { "name": "M", "valueKey": 2 },
+            { "name": "L", "valueKey": 3 },
+            { "name": "XL", "valueKey": 4 },
+            { "name": "均码", "valueKey": 5 }
+          ]
+        },
+        { "key": "color", "componentKey": "Text", "fieldName": "颜色", "dataKey": "ys" },
+        { "key": "cost", "componentKey": "Money", "fieldName": "进货价", "dataKey": "jhj" },
+        { "key": "tagPrice", "componentKey": "Money", "fieldName": "吊牌价", "dataKey": "dpj" },
+        { "key": "salePrice", "componentKey": "Money", "fieldName": "销售价", "dataKey": "xsj" },
+        { "key": "stock", "componentKey": "Number", "fieldName": "库存数量", "dataKey": "kcsl" }
+      ],
+      "views": [
+        { "key": "stockLedger", "type": "tableView", "name": "库存台账",
+          "displayFields": ["code", "name", "category", "size", "stock"] }
+      ]
+    },
+    {
+      "key": "sale",
+      "name": "销售开单",
+      "layoutType": "FLOW",
+      "allowEveryone": true,
+      "fields": [
+        { "key": "saleDate", "componentKey": "Date", "fieldName": "销售日期", "dataKey": "xsrq", "required": true },
+        { "key": "clerk", "componentKey": "Employee", "fieldName": "导购", "dataKey": "dg", "required": true },
+        { "key": "customer", "componentKey": "Text", "fieldName": "顾客姓名", "dataKey": "hyxm" },
+        { "key": "mobile", "componentKey": "Mobile", "fieldName": "手机号", "dataKey": "sjhm" },
+        { "key": "product", "componentKey": "Text", "fieldName": "商品", "dataKey": "xssp", "required": true },
+        { "key": "qty", "componentKey": "Number", "fieldName": "件数", "dataKey": "js" },
+        { "key": "amount", "componentKey": "Money", "fieldName": "实收金额", "dataKey": "ssje", "required": true },
+        { "key": "payType", "componentKey": "Select", "fieldName": "支付方式", "dataKey": "zffs",
+          "options": [
+            { "name": "微信", "valueKey": 1 },
+            { "name": "支付宝", "valueKey": 2 },
+            { "name": "现金", "valueKey": 3 },
+            { "name": "刷卡", "valueKey": 4 }
+          ]
+        },
+        { "key": "remark", "componentKey": "TextArea", "fieldName": "备注", "dataKey": "bz" }
+      ],
+      "views": [
+        { "key": "saleLedger", "type": "tableView", "name": "销售台账",
+          "displayFields": ["saleDate", "clerk", "customer", "product", "qty", "amount"] }
+      ]
+    },
+    {
+      "key": "restock",
+      "name": "补货申请",
+      "layoutType": "FLOW",
+      "allowEveryone": true,
+      "fields": [
+        { "key": "product", "componentKey": "Text", "fieldName": "商品", "dataKey": "bhsp", "required": true },
+        { "key": "qty", "componentKey": "Number", "fieldName": "补货数量", "dataKey": "bhsl", "required": true },
+        { "key": "supplier", "componentKey": "Text", "fieldName": "供应商", "dataKey": "gys" },
+        { "key": "arrivalDate", "componentKey": "Date", "fieldName": "期望到货日期", "dataKey": "qxdhrq" }
+      ],
+      "views": [
+        { "key": "restockLedger", "type": "tableView", "name": "补货台账",
+          "displayFields": ["product", "qty", "supplier", "arrivalDate"] }
+      ]
+    }
+  ]
+}

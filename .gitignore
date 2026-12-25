@@ -1,0 +1,2 @@
+# 第三方二进制工具缓存（fd / ripgrep / e10-builder tgz），不入库
+.cache/

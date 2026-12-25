@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>变更说明 · E10 低代码 Harness 搭建进度</title>
+<style>
+  :root { --bg:#f7f8fa; --card:#fff; --ink:#1f2329; --muted:#646a73; --line:#e5e6eb; --accent:#1f6feb; --accent-bg:#eaf2ff; --ok:#1a7f37; --ok-bg:#e8f5ec; --warn:#9a6700; --warn-bg:#fff6e0; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; }
+  .wrap { max-width:1080px; margin:0 auto; padding:32px 24px 64px; }
+  h1 { font-size:28px; margin:0 0 8px; letter-spacing:-.02em; }
+  h2 { font-size:19px; margin:36px 0 14px; padding-bottom:8px; border-bottom:1px solid var(--line); }
+  .sub { color:var(--muted); margin:0 0 24px; font-size:14px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:20px 22px; margin-bottom:16px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin-bottom:20px; }
+  .stat { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+  .stat .k { color:var(--muted); font-size:12px; letter-spacing:.03em; }
+  .stat .v { font-size:20px; font-weight:650; margin-top:4px; }
+  .stat .d { color:var(--muted); font-size:12px; margin-top:2px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { background:#fafbfc; color:var(--muted); font-weight:600; font-size:12px; letter-spacing:.03em; }
+  tr:last-child td { border-bottom:none; }
+  code, pre { font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace; font-size:12.5px; }
+  code { background:#f2f3f5; padding:2px 5px; border-radius:4px; word-break:break-all; }
+  pre { background:#f6f7f9; border:1px solid var(--line); border-radius:8px; padding:14px 16px; overflow-x:auto; margin:10px 0 0; line-height:1.6; }
+  .tag { display:inline-block; font-size:11px; font-weight:600; padding:2px 8px; border-radius:99px; }
+  .tag.ok { background:var(--ok-bg); color:var(--ok); }
+  .tag.info { background:var(--accent-bg); color:var(--accent); }
+  .tag.warn { background:var(--warn-bg); color:var(--warn); }
+  ul { margin:8px 0 0; padding-left:20px; }
+  li { margin:4px 0; }
+  .path { color:#0b4fa8; font-weight:500; }
+  .note { border-left:3px solid var(--accent); background:var(--accent-bg); padding:12px 16px; border-radius:0 8px 8px 0; margin:14px 0; font-size:14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>我做了什么 · 变更与路径说明</h1>
+  <p class="sub">更新于 2026-12-25 14:27 · 工作区根目录：<code>C:\Users\Administrator\WorkBuddy\2026-12-25-11-07-04</code></p>
+
+  <div class="grid">
+    <div class="stat"><div class="k">Pi 底座</div><div class="v">1.11.0</div><div class="d">全局安装，harness 宿主</div></div>
+    <div class="stat"><div class="k">e10-cli</div><div class="v">1.8.24</div><div class="d">与 skill 版本严格对齐</div></div>
+    <div class="stat"><div class="k">平台文档</div><div class="v">265 篇</div><div class="d">references 已同步</div></div>
+    <div class="stat"><div class="k">E10 登录态</div><div class="v"><span class="tag ok">已连通</span></div><div class="d">weapp.eteams.cn · 个人 demo 租户</div></div>
+  </div>
+
+  <div class="note">
+    <strong>本次工作约定：</strong>以后每完成一批步骤，都会单独列出「改了什么」与「文件绝对路径」，并附一份 HTML 说明页；不回显任何账号凭据。
+  </div>
+
+  <h2>一、变更清单（按时间顺序）</h2>
+  <div class="card">
+  <table>
+    <thead><tr><th style="width:36px">#</th><th style="width:150px">做了什么</th><th>具体改动</th><th style="width:300px">位置 / 路径</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>1</td>
+        <td>克隆学习源码</td>
+        <td>拉取 Claude Code 还原源码（2,068 文件）与 13 篇中英双语源码解剖文档，供学习 harness 模式</td>
+        <td><span class="path">工作区\claude-code-source</span><br><span class="path">工作区\claude-code-docs</span></td>
+      </tr>
+      <tr>
+        <td>2</td>
+        <td>产出讲解页</td>
+        <td>Pi vs Claude Code 对比、E10 CLI 菜单、自研 harness 路线图</td>
+        <td><span class="path">工作区\harness-guide.html</span><br><span class="path">工作区\harness-guide-master.md</span></td>
+      </tr>
+      <tr>
+        <td>3</td>
+        <td>检索 E10 现有能力</td>
+        <td>发现公司已有 <code>weaver-e10-builder</code>（内置 1.5.11，你提供的 zip 为 1.8.24），覆盖全建模 + 决策树 + spec 编译器</td>
+        <td>只读检索，未改动</td>
+      </tr>
+      <tr>
+        <td>4</td>
+        <td><span class="tag info">核心代码</span> 写第 1 步闸门</td>
+        <td>新建 Pi 扩展 <code>e10-gate.ts</code>：在 <code>tool_call</code> 事件中做 fail-closed 拦截；放行只读盘点与 <code>spec validate/plan/state</code>（排除 <code>--reset</code>），阻断 <code>spec apply</code> 及所有写命令；附 <code>/e10-gate</code> 验证命令。先后改过 3 次以适配 1.8.24 的真实子命令</td>
+        <td><span class="path">工作区\e10-harness\.pi\extensions\e10-gate.ts</span></td>
+      </tr>
+      <tr>
+        <td>5</td>
+        <td>安装 Pi 底座</td>
+        <td><code>npm install -g --ignore-scripts @earendil-works/pi-coding-agent</code> → 1.11.0</td>
+        <td>全局 npm（<code>pi</code>）</td>
+      </tr>
+      <tr>
+        <td>6</td>
+        <td>解压 1.8.24 skill 包</td>
+        <td>你给的 zip 含 5 个薄层指令文件，解压一份作为对照参考</td>
+        <td><span class="path">工作区\e10-harness\reference-builder-1.8.24</span></td>
+      </tr>
+      <tr>
+        <td>7</td>
+        <td>安装 builder skill</td>
+        <td>把同一 zip 装进 WorkBuddy skills 目录，之后由 <code>e10-cli skill sync</code> 自动补齐 265 篇文档树</td>
+        <td><code>C:\Users\Administrator\.workbuddy\skills\weaver-e10-builder</code></td>
+      </tr>
+      <tr>
+        <td>8</td>
+        <td>安装 e10-cli 1.8.24</td>
+        <td>npmjs 直连 <code>ECONNRESET</code>，改用腾讯镜像下载 tgz（8.0 MB）后本地安装；<code>e10-cli --version</code> = 1.8.24。未自动升级到 1.8.27，以保持与 skill 版本匹配</td>
+        <td>tgz 缓存：<span class="path">工作区\e10-harness\.cache\weaver-e10-builder-1.8.24.tgz</span><br>全局 npm（<code>e10-cli</code>）</td>
+      </tr>
+      <tr>
+        <td>9</td>
+        <td>配置 E10 登录态</td>
+        <td>从已连接的工作连接器读取授权并设置给 <code>e10-cli</code>，<code>auth status</code> 显示已登录（凭据未写入对话或日志）</td>
+        <td><code>C:\Users\Administrator\.e10-cli\profiles\eteams\auth</code></td>
+      </tr>
+      <tr>
+        <td>10</td>
+        <td>体验样例与预检</td>
+        <td>写最小表单 spec，跑通 <code>spec validate</code>（7 节点资源图）与 <code>spec plan --strict</code>（新建 6 / 阻断 0 / 预计 7 次写请求 + 默认收权提示）；只读盘点出 7 个现有应用</td>
+        <td><span class="path">工作区\e10-harness\demo\forms.spec.json</span><br><span class="path">工作区\e10-harness\demo\forms.plan.json</span></td>
+      </tr>
+      <tr>
+        <td>11</td>
+        <td>项目工作日志</td>
+        <td>追加记录每轮结论、版本变更与验证结果</td>
+        <td><span class="path">工作区\.workbuddy\memory\2026-12-25.md</span></td>
+      </tr>
+      <tr>
+        <td>12</td>
+        <td><span class="tag ok">本页</span> 变更说明</td>
+        <td>本次按新约定生成的 HTML 说明页</td>
+        <td><span class="path">工作区\e10-harness\changes.html</span></td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>二、文件地图（我们的 harness 目录）</h2>
+  <div class="card">
+<pre>C:\Users\Administrator\WorkBuddy\2026-12-25-11-07-04\
+├─ e10-harness\                          ← 我们的自研 harness 主目录
+│  ├─ .pi\extensions\e10-gate.ts         ← 第 1 步：只读闸门（唯一自研代码）
+│  ├─ demo\
+│  │  ├─ forms.spec.json                 ← 体验用最小表单声明
+│  │  └─ forms.plan.json                 ← spec plan 生成的执行计划
+│  ├─ reference-builder-1.8.24\          ← 1.8.24 薄层 skill 对照副本
+│  ├─ .cache\weaver-e10-builder-1.8.24.tgz ← 离线安装缓存
+│  └─ changes.html                       ← 本页
+├─ claude-code-source\                   ← Claude Code 还原源码（学习用）
+├─ claude-code-docs\                     ← 13 篇源码解剖文档
+├─ harness-guide.html                    ← 上一版综合讲解页
+└─ .workbuddy\memory\2026-12-25.md       ← 项目日志</pre>
+  </div>
+
+  <h2>三、现在的真实能力边界</h2>
+  <div class="card">
+    <ul>
+      <li><strong>已打通</strong>：Pi 宿主 + 只读闸门；<code>e10-cli</code> 28 个命令域；<code>spec validate / plan / apply / state</code> 四段式声明式编译；真实 demo 租户只读盘点与预检。</li>
+      <li><strong>闸门当前策略</strong>：<code>spec validate / plan / state</code> 与各类 <code>list/read/info/status</code> 放行；<code>spec apply</code> 和一切写命令阻断，尚未接入「凭已确认 spec 放行写」的状态机。</li>
+      <li><strong>尚未做</strong>：trace / eval、自动回读与回滚、结构化审批态、上下文按需注入到 Pi 系统提示词。</li>
+    </ul>
+  </div>
+
+  <h2>四、下一步（等你体验反馈再定重点）</h2>
+  <div class="card">
+    <p>先按上一轮给的三步体验一次，然后告诉我哪一步别扭。当前闸门只做了「只读」，所以想真正在 demo 租户建出样例应用，需要另开终端直接跑：</p>
+<pre>e10-cli spec apply --plan @C:\Users\Administrator\WorkBuddy\2026-12-25-11-07-04\e10-harness\demo\forms.plan.json</pre>
+    <p style="margin-bottom:0">你的反馈会决定第二版 harness 往哪个方向加代码：是补 spec 生成质量、放宽有条件的写闸门、加 trace/eval，还是强化上下文注入。</p>
+  </div>
+</div>
+</body>
+</html>
