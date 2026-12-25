@@ -1,5 +1,13 @@
 # Changelog
 
+## v7.1.0 · 流程闭环与能力矩阵（生产 GA）
+
+- 把 CLI 1.8.24 已支持的完整 workflow spec 纳入 `e10-build` Skill：两段式（表单 spec → 流程 spec）、`app.id` 精准命中、`forms: []` + `obj:<objId>`、4 类节点、12 类操作者、字段权限、出口条件与完备性、`layout` 限制。
+- 新增完整能力矩阵（spec 闭环 / 单条命令补 / 平台与租户能力），禁止扩大承诺。
+- 治理锚点行尾无关化：Windows CRLF 与 Linux LF 计算同一哈希，避免跨平台 checkout 触发 fail-closed。
+- 真实闭环验证：尚衣坊「补货审批」流程 spec → validate 通过 → `plan --strict` 新建 5 / 阻断 0 → 闸门放行 apply `applied 5 / noop 1 / failed 0` → 平台回读流程 ID `1352883890612797477`。
+- 回归测试 20 → 22 项，22/22 通过。
+
 ## v7.0.0 · 生产安全基线
 
 - 治理自保护：新增 `GOVERNANCE_FILES` 与 `.pi/governance.json` 哈希锚点，核心代码/Skill/CI/seal 漂移即全局 fail-closed（`npm run seal` 仅人类执行）。

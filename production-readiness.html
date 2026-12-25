@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E10 Harness · 生产就绪评估与 v7 交付说明</title>
+<style>
+  :root{--bg:#f7f8fa;--card:#fff;--ink:#1f2430;--muted:#667085;--line:#e4e7ec;--green:#067647;--greenbg:#ecfdf3;--amber:#b54708;--amberbg:#fffaeb;--red:#b42318;--redbg:#fef3f2;--blue:#175cd3;--bluebg:#eff8ff}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  .wrap{max-width:1080px;margin:0 auto;padding:36px 24px 60px}
+  h1{font-size:28px;margin:0 0 8px;letter-spacing:-.02em}
+  h2{font-size:19px;margin:34px 0 12px;padding-left:10px;border-left:4px solid var(--blue)}
+  h3{font-size:15px;margin:18px 0 8px}
+  .sub{color:var(--muted);margin:0 0 24px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px;margin:14px 0;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  .kpi .num{font-size:26px;font-weight:700;line-height:1.2}
+  .kpi .lbl{color:var(--muted);font-size:13px;margin-top:4px}
+  .tag{display:inline-block;padding:2px 9px;border-radius:20px;font-size:12px;font-weight:600;white-space:nowrap}
+  .ok{background:var(--greenbg);color:var(--green)}
+  .warn{background:var(--amberbg);color:var(--amber)}
+  .no{background:var(--redbg);color:var(--red)}
+  .info{background:var(--bluebg);color:var(--blue)}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0}
+  th,td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+  th{background:#f9fafb;color:var(--muted);font-weight:600}
+  code{background:#f2f4f7;border:1px solid #e4e7ec;border-radius:5px;padding:1px 5px;font:13px/1.5 "Cascadia Code",Consolas,monospace}
+  pre{background:#1e2430;color:#e6edf7;border-radius:10px;padding:14px 16px;overflow:auto;font:13px/1.6 "Cascadia Code",Consolas,monospace}
+  ol,ul{padding-left:22px;margin:8px 0}
+  li{margin:5px 0}
+  .callout{border-left:4px solid var(--amber);background:var(--amberbg);padding:12px 16px;border-radius:0 8px 8px 0;margin:14px 0}
+  .callout.blue{border-color:var(--blue);background:var(--bluebg)}
+  .muted{color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>E10 Harness · 生产就绪评估与 v7 交付</h1>
+<p class="sub">2026-12-25 · 针对「v6 能不能生产用、还差什么、能不能搭所有东西」的真实审计与修复结果</p>
+
+<div class="grid">
+  <div class="kpi"><div class="num">v7.1.0</div><div class="lbl">生产 GA 版本（tag + Release 已发）</div></div>
+  <div class="kpi"><div class="num">22 / 22</div><div class="lbl">回归测试通过（纯 Node，无需租户）</div></div>
+  <div class="kpi"><div class="num">34 项</div><div class="lbl">尚衣坊实测落地：29 资源 + 5 流程资源</div></div>
+  <div class="kpi"><div class="num">0 失败</div><div class="lbl">两次 apply 经闸门放行，审计链连续</div></div>
+</div>
+
+<h2>一、直接回答三个问题</h2>
+<div class="card">
+<ol>
+<li><strong>v6 能生产用吗？</strong> <span class="tag warn">不能算</span> v6.1.0 是「安全闸门原型」，不是生产版。最致命的缺口是：<strong>闸门自己的代码没受保护</strong>——模型只要改写 <code>.pi/e10-core.mjs</code> 或 <code>SKILL.md</code> 再重启 Pi，就能把整个防线拆掉；另外 <code>mv demo demo_old</code> 这类目录级覆盖可绕过单文件检查，也没有 CI、README、生产自检。</li>
+<li><strong>现在有生产版本了吗？</strong> <span class="tag ok">有，v7.1.0</span> 发了两个版本：<code>v7.0.0</code>（生产安全基线：治理锚点自保护 + 目录级防护 + <code>/e10-init</code> + <code>/e10-doctor</code> + CI）与 <code>v7.1.0</code>（生产 GA：流程闭环 + 能力矩阵 + 跨平台行尾修复）。</li>
+<li><strong>能直接根据客户需求搭建「所有东西」吗？</strong> <span class="tag warn">不能是「所有」，但主干已闭环</span> 我上一轮说「审批流不在闭环内」是错的：CLI 1.8.24 的 spec 原生支持完整流程，v7.1.0 已补进 Skill 并真实验证。但菜单、页面/看板、应用发布、AI 等仍不在 spec apply 闭环内——这是 CLI/平台边界，不是闸门缺陷。</li>
+</ol>
+</div>
+
+<div class="callout blue">
+<strong>一次关键纠错：</strong>之前把「审批流」误判为 CLI 不支持。真实情况是 <code>e10-cli spec</code> 支持新建流程 + <code>approval/confirm/auto/wait</code> 节点 + 12 类操作者 + 节点字段权限 + 节点设置 + 出口与条件；限制只是<strong>表单 spec 与流程 spec 必须分两份</strong>。v7.1.0 已按两段式打通并落到租户。
+</div>
+
+<h2>二、能力矩阵：到底能自动搭什么</h2>
+<div class="card">
+<table>
+<thead><tr><th style="width:130px">层级</th><th>具体内容</th><th style="width:150px">状态</th></tr></thead>
+<tbody>
+<tr><td><strong>spec 闭环</strong></td><td>应用、表单（FLOW/EXCEL）、23 类白名单字段与明细表、选项、台账/表单视图、表单权限（<code>role</code> + <code>allowEveryone</code>）、显示属性联动、函数联动、新建流程（节点 / 12 类操作者 / 节点字段权限 / 节点设置 / 出口与出口条件）</td><td><span class="tag ok">自动落地 · 已实测</span></td></tr>
+<tr><td><strong>单条命令补</strong></td><td>菜单与发起菜单、页面/卡片/看板/仪表盘、应用发布、表单按钮/消息/基础设置/布局样式、SQL 联动与跨表带出、流程消息/编号/加签/子流程/投票/机器人、已有资源的修改或删除</td><td><span class="tag warn">需另行批准执行</span></td></tr>
+<tr><td><strong>平台/租户能力</strong></td><td>AI 智能 Review、应用市场安装、租户 AI 服务与点数授权</td><td><span class="tag no">非 harness 可解决</span></td></tr>
+</tbody>
+</table>
+<p class="muted">spec 只增不改不删；未知键、未知字段类型、SQL/relateFrom 联动、菜单/页面段会由 <code>validate</code> 带 JSON 路径直接报错，不会静默丢配置。</p>
+</div>
+
+<h2>三、v7 改了什么（文件与路径）</h2>
+<div class="grid">
+<div class="card"><h3>v7.0.0 · 生产安全基线</h3>
+<ul>
+<li><code>.pi/e10-core.mjs</code>：新增 <code>GOVERNANCE_FILES</code> 与 <code>checkGovernance()</code>，治理文件哈希漂移即全局 fail-closed；目录级写防护（<code>mv/rm -rf/cp -r</code>）；泛化工具路径保护；<code>init()</code> / <code>doctor()</code>。</li>
+<li><code>.pi/extensions/e10-gate.ts</code>：注册 <code>/e10-init</code>、<code>/e10-doctor</code>，<code>/e10-gate</code> 显示治理锚点状态。</li>
+<li><code>scripts/seal.mjs</code> + <code>.pi/governance.json</code>：人类终端封存 7 个治理文件哈希。</li>
+<li><code>package.json</code>、<code>.github/workflows/ci.yml</code>、<code>README.md</code>、<code>CHANGELOG.md</code>：一键测试、CI 锚点校验、运维手册。</li>
+</ul></div>
+<div class="card"><h3>v7.1.0 · 流程闭环（生产 GA）</h3>
+<ul>
+<li><code>.pi/skills/e10-build/SKILL.md</code>：新增「两段式 spec」与完整能力矩阵；补 <code>app.id</code>、节点/操作者/出口条件/布局限制等硬约束。</li>
+<li><code>.pi/e10-core.mjs</code>、<code>scripts/seal.mjs</code>：治理哈希规范化行尾，Windows CRLF 与 Linux LF 一致，避免跨平台 checkout 误触发 fail-closed。</li>
+<li><code>demo/clothing-workflow.spec.json</code> / <code>.plan.json</code> / <code>.plan.state.json</code>：真实流程 spec 与施工证据。</li>
+<li><code>tests/gate.test.mjs</code>：20 → 22 项，新增流程约束防漂移与行尾无关测试。</li>
+</ul></div>
+</div>
+
+<h2>四、端到端实证：从老板口述到审批流落地</h2>
+<div class="card">
+<table>
+<thead><tr><th>步骤</th><th>产物 / 命令</th><th>结果</th></tr></thead>
+<tbody>
+<tr><td>1. 老板口述</td><td><code>demo/clothing-requirement.md</code> → <code>demo/requirements.json</code></td><td>11 项推断，全文 SHA-256 <code>accf47f4…</code></td></tr>
+<tr><td>2. 人确认</td><td><code>/e10-clarify</code></td><td>epoch 1，旧批准作废</td></tr>
+<tr><td>3. 表单 spec</td><td><code>demo/clothing.spec.json</code> → <code>plan --strict</code></td><td>3 表单 / 22 字段 / 3 视图，新建 29 / 阻断 0</td></tr>
+<tr><td>4. 表单 apply</td><td>闸门放行 5 次幂等续跑 <code>--resume --concurrency 1</code></td><td><code>applied 2 / noop 27 / failed 0</code>；应用 <code>1352865344807395333</code></td></tr>
+<tr><td>5. 流程 spec</td><td><code>demo/clothing-workflow.spec.json</code>（补货审批）</td><td><code>validate</code> 通过；<code>plan --strict</code> 新建 5 / 阻断 0</td></tr>
+<tr><td>6. 流程 apply</td><td><code>/e10-approve demo/clothing-workflow.plan.json</code> → <code>spec apply --concurrency 1</code></td><td><code>applied 5 / noop 1 / failed 0</code>；审计 seq 14</td></tr>
+<tr><td>7. 平台回读</td><td><code>e10-cli workflow search --name 补货审批</code></td><td>流程 ID <code>1352883890612797477</code> 确实存在</td></tr>
+</tbody>
+</table>
+<p class="muted">总计 34 项资源经闸门落地，<code>trace.jsonl</code> 审计链 seq 连续，<code>/e10-doctor</code> 返回 READY。</p>
+</div>
+
+<h2>五、生产使用清单</h2>
+<div class="card">
+<pre>cd C:\Users\Administrator\WorkBuddy\2026-12-25-11-07-04\e10-harness
+npm test                       # 22 项回归，发布/升级必跑
+npm run seal                   # 仅人类执行：修改治理文件或升级后重签锚点
+pi --no-extensions --extension ./.pi/extensions/e10-gate.ts
+
+# Pi 内：
+/e10-init                      # 首次固化状态机（幂等）
+/e10-doctor                    # 生产自检：治理锚点 / 认证 / 状态机 / 审计链
+/skill:e10-build               # 产出 requirements.json 并停下
+/e10-clarify                   # 人确认推断项
+（模型编译 spec → validate → plan --strict）
+/e10-approve demo/&lt;需求&gt;.plan.json
+（模型 apply --concurrency 1，失败用 --resume --concurrency 1）
+/e10-gate  /  /e10-trace</pre>
+<div class="callout"><strong>上线前仍需人做的三件事：</strong>① 租户认证有效且账号有对应应用/流程权限；② 每个需求都走人确认，不接受「模型替我拍板」；③ 菜单、页面、应用发布若客户要求，按能力矩阵单独批准执行并回读。</div>
+</div>
+
+<h2>六、Release 清单</h2>
+<div class="card">
+<ul>
+<li><a href="https://github.com/Viper-png-ai/e10-harness/releases/tag/v5.0.0">v5.0.0</a> 澄清前置 + 指纹闸门</li>
+<li><a href="https://github.com/Viper-png-ai/e10-harness/releases/tag/v6.0.0">v6.0.0</a> 状态机闸门与防绕过（关闭 #1）</li>
+<li><a href="https://github.com/Viper-png-ai/e10-harness/releases/tag/v6.1.0">v6.1.0</a> apply 并发/续跑策略（关闭 #2）</li>
+<li><a href="https://github.com/Viper-png-ai/e10-harness/releases/tag/v7.0.0">v7.0.0</a> 生产安全基线</li>
+<li><a href="https://github.com/Viper-png-ai/e10-harness/releases/tag/v7.1.0">v7.1.0</a> 流程闭环与能力矩阵（生产 GA）</li>
+</ul>
+</div>
+</div>
+</body>
+</html>

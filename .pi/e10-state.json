@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "e10.state/v1",
+  "epoch": 1,
+  "clarification": {
+    "requirementsHash": "accf47f4f1651078",
+    "requirementsSha256": "accf47f4f16510786445bdd922d3af545ad0bab5483a4a7a88f3ffefbc7ff54a",
+    "inferredCount": 11,
+    "confirmedAt": "2026-12-25T08:47:50.004Z"
+  },
+  "approval": {
+    "planPath": "demo/clothing-workflow.plan.json",
+    "planHash": "c56448869228d731c4e26a4a26f2af82463adaf18d3de8aca7830d38e082656f",
+    "specHash": "0bc1b9b7462eb679baefda426bb0350429c157db97c56efcf1930e712193adaa",
+    "originHash": "2ec31ed249a138fecb9f85f22746d0d0b928b9e800828168f0f5609bb38d2694",
+    "requirementsSha256": "accf47f4f16510786445bdd922d3af545ad0bab5483a4a7a88f3ffefbc7ff54a",
+    "epoch": 1,
+    "approvedAt": "2026-12-25T10:00:13.064Z"
+  }
+}

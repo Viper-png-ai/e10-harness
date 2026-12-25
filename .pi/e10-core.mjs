@@ -15,7 +15,7 @@ import { appendFileSync, existsSync, readFileSync, readdirSync, statSync, writeF
 import { homedir } from "node:os";
 import { dirname, relative, resolve, sep } from "node:path";
 
-export const GATE_VERSION = "v7.0.0";
+export const GATE_VERSION = "v7.1.0";
 
 /** 治理文件：闸门自身代码、Skill、测试、CI 与锚点，任何工具都不得改写 */
 export const GOVERNANCE_FILES = [
@@ -190,7 +190,12 @@ export function createGate(projectRoot) {
       const expected = anchor.files[rel];
       if (!expected) continue;
       const actual = sha256OrNull(resolve(ROOT, rel));
-      if (!actual || actual.full !== expected) drift.push(rel);
+      // 行尾无关：Windows CRLF 与 Linux LF 视作同一内容
+      const normalized = (() => {
+        try { return sha256(Buffer.from(readFileSync(resolve(ROOT, rel), "utf8").replace(/\r\n/g, "\n"), "utf8")).full; }
+        catch { return null; }
+      })();
+      if (!actual || (actual.full !== expected && normalized !== expected)) drift.push(rel);
     }
     return { ok: drift.length === 0, sealed: true, drift, version: anchor.version || null };
   }

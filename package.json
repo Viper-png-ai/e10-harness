@@ -1,6 +1,6 @@
 {
   "name": "e10-harness",
-  "version": "7.0.0",
+  "version": "7.1.0",
   "private": true,
   "type": "module",
   "description": "泛微 E10 低代码搭建 Harness：澄清前置 + 指纹闸门 + 生产自检",

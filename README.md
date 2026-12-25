@@ -66,7 +66,7 @@ pi --resume   --no-extensions --extension ./.pi/extensions/e10-gate.ts
 | 类别 | 内容 | 状态 |
 |---|---|---|
 | spec 主干 | 应用、表单（FLOW/EXCEL）、23 类白名单字段、明细表、选项、台账/表单视图、表单权限、显示/函数联动 | ✅ 闭环 |
-| 流程 spec | 新建流程、节点、操作者、节点字段权限、节点设置、出口与出口条件 | ✅ CLI 支持（v7.1.0 纳入 Skill 闭环） |
+| 流程 spec | 新建流程、节点、操作者（12 类）、节点字段权限、节点设置、出口与出口条件 | ✅ 已纳入 Skill 闭环并实测 apply（`demo/clothing-workflow.spec.json`，平台流程 ID `1352883890612797477`） |
 | 单条命令补 | 菜单、页面/卡片/看板、应用发布、按钮/消息/基础设置、SQL 联动、已有资源修改 | ⚠️ 需单独批准执行，不在 spec apply 内 |
 | 平台/租户能力 | AI 智能 Review 等依赖租户 AI 服务与授权 | ❌ 非 harness 可解决 |
 
@@ -80,4 +80,4 @@ pi --resume   --no-extensions --extension ./.pi/extensions/e10-gate.ts
 - `v6.0.0` 状态机闸门与防绕过（关闭 #1）
 - `v6.1.0` apply 并发/续跑策略与诊断（关闭 #2）
 - `v7.0.0` 生产安全基线：治理自保护、目录级防护、`/e10-init`、`/e10-doctor`、CI/README/CHANGELOG
-- `v7.1.0` 流程闭环与能力矩阵（生产 GA）
+- `v7.1.0` 流程闭环与能力矩阵（生产 GA）· 治理锚点行尾无关化

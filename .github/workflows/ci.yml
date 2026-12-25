@@ -22,7 +22,7 @@ jobs:
           const a=JSON.parse(fs.readFileSync(".pi/governance.json","utf8"));
           let bad=0;
           for(const [rel,hash] of Object.entries(a.files)){
-            const cur=crypto.createHash("sha256").update(fs.readFileSync(rel)).digest("hex");
+            const cur=crypto.createHash("sha256").update(fs.readFileSync(rel,"utf8").replace(/\r\n/g,"\n"),"utf8").digest("hex");
             if(cur!==hash){console.error("DRIFT:",rel);bad++;}
           }
           if(bad){process.exit(1)}

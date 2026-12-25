@@ -1,5 +1,5 @@
 /**
- * E10 低代码搭建 Harness · v7.0.0 扩展入口
+ * E10 低代码搭建 Harness · v7.1.0 扩展入口
  *
  * 核心状态机见 ../e10-core.mjs（与 Pi 解耦，tests/gate.test.mjs 可直接回归测试）。
  * 运行：cd e10-harness && pi --no-extensions --extension ./.pi/extensions/e10-gate.ts

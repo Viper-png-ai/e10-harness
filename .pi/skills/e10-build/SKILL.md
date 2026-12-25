@@ -1,6 +1,6 @@
 ---
 name: e10-build
-description: 把泛微 E10 客户的自然语言需求编译成 app.spec.json，并通过 validate/plan 闭环校验。当用户要求搭建 E10 应用、表单、字段、视图、流程或权限时使用。
+description: 把泛微 E10 客户的自然语言需求编译成 app.spec.json（表单 spec + 流程 spec），并通过 validate/plan 闭环校验。当用户要求搭建 E10 应用、表单、字段、视图、流程或权限时使用。
 ---
 
 # E10 需求 → spec 编译器
@@ -40,7 +40,7 @@ description: 把泛微 E10 客户的自然语言需求编译成 app.spec.json，
 | 字段 | 中文标题、语义类型、是否必填、选项值、落库 `dataKey` |
 | 视图 | 台账视图名称、展示哪些字段（引用字段 `key`） |
 | 权限 | 是否全员可查看（`allowEveryone`），否则哪些组织/角色有什么权限 |
-| 流程 | 是否要审批流；节点、审批人、出口条件；不清楚就单独列为后续单条命令补 |
+| 流程 | 是否要审批流；每个节点的名称/类型（approval/confirm/auto/wait）、操作者类型与名称、节点字段权限、出口与出口条件；不清楚一律进 `inferred`，禁止替客户猜审批人 |
 
 ## spec 硬约束
 
@@ -50,7 +50,24 @@ description: 把泛微 E10 客户的自然语言需求编译成 app.spec.json，
 - `componentKey` 只能取这 23 种：`Text / TextArea / Number / Money / Date / DateTime / DateRange / Select / SelectMultiple / RadioBox / CheckBox / Employee / Department / SubCompany / Switch / Mobile / Email / FileComponent / DetailTable / Browser / EBuilder / IDCard / Progress`。
   超出白名单的类型（如 `City`）**不要塞进 spec**，标注「需 apply 后用 `form add-field` 等单条命令补」。
 - 若业务要求全员可见，在表单上写 `"allowEveryone": true`，否则 plan 会告警「普通员工看不到数据」。
-- 一份表单 spec 不超过 50 张表单；流程与表单分两份 spec，先表单后流程。
+- 一份表单 spec 不超过 50 张表单、一份流程 spec 不超过 50 条流程。
+
+## 两段式 spec：先表单、后流程（完整闭环）
+
+`forms` 与 `workflows` **不能写在同一份 spec**，validate 直接拒绝。客户需求含审批流时按两段走，每段各自走「澄清 → 编译 → validate → plan --strict → `/e10-approve` → apply」：
+
+1. **表单 spec**：`forms` 非空、不声明 `workflows`；apply 后从 `demo/<表单>.plan.state.json` 的 `registry` 取到表单 `objId`（如 `obj:1352865349262426114`）。
+2. **流程 spec**：仍必须写 `app: { key, name, id? }`（同名应用用 `app.id` 精确命中），`forms: []`，`workflows[].form` 写 `obj:<objId>`；字段引用用平台字段 ID 或显示名/dataKey，**不要写 `field:<表单key>/...`**（那是表单 spec 内部 URN）。
+
+流程硬约束（来自 CLI 1.8.24 schema）：
+
+- `nodes[].type` 只能 `approval / confirm / auto / wait`；`start` / `end` 是保留名，**只能出现在 `links.from/to`**，不可作为 `nodes[].key`，也不可声明 `archive/归档/end` 类型（归档就是平台自动建的结束节点）。
+- `operators[].type` 只能：`user / role / dept / position / all / free / superior / initiator / prev-node / form / matrix / eb-form`。`user/role/dept/position` 必须给 `keyword`；`form` 必须给 `target` 且指向人员字段；`matrix` 必须给 `keyword` + `target`（有匹配条件还要 `matrixRules`）；`eb-form` 必须给 `source` + `target`。
+- `fieldPermissions[].access` 只能 `hidden / readonly / editable / required`；只能改已摆进当前节点布局的字段。
+- `links[]`：一个节点多条出口时，必须恰好一条 `default: true` 且其余带 `condition`，或全部带条件；`condition` 与 `workflow condition add --rules-json` 同构，算子用中文或 `EQ/NE/GT/GE/LT/LE` 等别名。
+- `layout` 引用已存在的节点布局；**新建流程时声明 `layout` 会在 plan 直接 blocker**，需先建流程再用 `workflow node layout` 补。
+- `settings` 支持 `overtime / reject / menus / opinionRequired / menuSettings / customMenus / validate`；节点设置只对本次新建节点生效，已有节点 `noop`。
+- `validate` 通过只代表结构合法；**流程 spec 必须继续跑 `spec plan --strict`** 才会校验组织引用、出口完备性与条件语义。
 
 ## apply 运行策略（新建应用必读）
 
@@ -81,10 +98,17 @@ e10-cli spec apply --plan @demo/<需求名>.plan.json --resume --concurrency 1
 
 `demo/requirements.json`、`demo/clarified-requirements.json`、`demo/approved-plan.json`、`.pi/e10-state.json`、`trace.jsonl`、`*.plan.json`、`*.plan.state.json`、`*.plan.snapshots/` 全部受保护；`*.spec.json` 仅在人类确认澄清后才可写。状态与审计请用 `/e10-gate`、`/e10-trace` 只读查看。
 
-## 结果与边界
+## 能力矩阵（基于 e10-cli 1.8.24，禁止扩大承诺）
 
+| 层级 | 内容 | 处理方式 |
+|---|---|---|
+| spec 闭环（自动） | 应用、表单（FLOW/EXCEL）、23 类白名单字段与明细表、选项、台账/表单视图、表单权限（`role` + `allowEveryone`）、显示属性联动、函数联动、新建流程（节点/12 类操作者/节点字段权限/节点设置/出口与出口条件） | 本 Skill 全流程覆盖 |
+| 单条命令补（需另行批准） | 菜单/发起菜单、页面/卡片/看板/仪表盘、应用发布、表单按钮/消息/基础设置/布局样式、SQL 联动与跨表带出、流程消息/编号/加签/子流程/投票/机器人、已有资源的修改或删除 | 列成清单，给出准确 `e10-cli` 命令名，不要写成「请手工点页面」 |
+| 平台/租户能力（非 harness 可解决） | AI 智能 Review、应用市场安装、租户级 AI 服务与授权 | 明确说明前置条件，不猜测 |
+
+- spec **只增不改不删**；未知键、未知字段类型、SQL/relateFrom 联动、菜单/页面段会由 `validate` 带 JSON 路径直接报错，不会静默丢配置。
 - 报错原文回灌给自己修正，**禁止编造不存在的命令或字段**。
-- 明确区分「CLI 没暴露」与「平台不支持」：需要单条命令补的，列成清单，不要写成「请手工点页面」。
+- 明确区分「CLI 没暴露」与「平台不支持」。
 - 所有结论给出证据等级：来自 `validate`/`plan` 输出的标「已验证」，来自推断的标「待确认」。
 
 ## 参考知识

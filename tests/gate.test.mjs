@@ -258,6 +258,29 @@ test("20 /e10-init 幂等与 /e10-doctor 自检结构", () => {
   rmSync(g4root, { recursive: true, force: true });
 });
 
+test("21 SKILL.md 与 v7.1 流程闭环及能力矩阵保持一致", () => {
+  const skill = readFileSync(resolve(cwd0, ".pi/skills/e10-build/SKILL.md"), "utf8");
+  for (const token of ["obj:<objId>", "approval / confirm / auto / wait", "operators[].type",
+                       "fieldPermissions[].access", "links[]", "spec plan --strict", "能力矩阵"]) {
+    assert.ok(skill.includes(token), "缺少流程约束：" + token);
+  }
+});
+
+test("22 治理锚点行尾无关：Windows CRLF 与 Linux LF 均通过", () => {
+  const root4 = mkdtempSync(join(tmpdir(), "e10-gate-eol-"));
+  mkdirSync(join(root4, ".pi"), { recursive: true });
+  const src = "const GATE_VERSION='v7.1.0';\n";
+  writeFileSync(join(root4, ".pi/e10-core.mjs"), src.replace(/\n/g, "\r\n"));
+  writeFileSync(join(root4, ".pi/governance.json"), JSON.stringify({
+    schemaVersion: "e10.governance/v1", version: "v7.1.0",
+    files: { ".pi/e10-core.mjs": createHash("sha256").update(src, "utf8").digest("hex") },
+  }));
+  const g5 = createGate(root4);
+  assert.equal(g5.checkGovernance().ok, true);
+  assert.equal(g5.checkGovernance().sealed, true);
+  rmSync(root4, { recursive: true, force: true });
+});
+
 let i = 0;
 for (const [name, fn] of tests) {
   i++;

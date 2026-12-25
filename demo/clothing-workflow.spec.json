@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "e10.app-spec/v1",
+  "app": {
+    "key": "shangyifang",
+    "name": "尚衣坊门店管理",
+    "id": "1352865344807395333"
+  },
+  "forms": [],
+  "workflows": [
+    {
+      "key": "restock-approval",
+      "name": "补货审批",
+      "form": "obj:1352865349262426114",
+      "description": "尚衣坊补货申请审批",
+      "nodes": [
+        {
+          "key": "boss-approve",
+          "name": "老板审批",
+          "type": "approval",
+          "operators": [{ "type": "all" }],
+          "fieldPermissions": [
+            { "field": "bhsl", "access": "readonly" },
+            { "field": "gys", "access": "readonly" }
+          ],
+          "settings": { "opinionRequired": true }
+        }
+      ],
+      "links": [
+        { "key": "start-boss", "from": "start", "to": "boss-approve", "label": "提交", "default": true },
+        { "key": "boss-end", "from": "boss-approve", "to": "end", "label": "通过", "default": true },
+        { "key": "boss-reject", "from": "boss-approve", "to": "start", "label": "退回", "reject": true }
+      ]
+    }
+  ]
+}

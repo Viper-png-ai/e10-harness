@@ -1,0 +1,360 @@
+{
+  "schemaVersion": "e10.plan/v1",
+  "specSchemaVersion": "e10.app-spec/v1",
+  "spec": {
+    "schemaVersion": "e10.app-spec/v1",
+    "app": {
+      "key": "shangyifang",
+      "name": "尚衣坊门店管理",
+      "id": "1352865344807395333"
+    },
+    "forms": [],
+    "workflows": [
+      {
+        "key": "restock-approval",
+        "name": "补货审批",
+        "form": "obj:1352865349262426114",
+        "description": "尚衣坊补货申请审批",
+        "nodes": [
+          {
+            "key": "boss-approve",
+            "name": "老板审批",
+            "type": "approval",
+            "operators": [
+              {
+                "type": "all",
+                "signOrder": "会签"
+              }
+            ],
+            "fieldPermissions": [
+              {
+                "field": "bhsl",
+                "access": "readonly"
+              },
+              {
+                "field": "gys",
+                "access": "readonly"
+              }
+            ],
+            "settings": {
+              "opinionRequired": true
+            },
+            "refs": [],
+            "layout": ""
+          }
+        ],
+        "links": [
+          {
+            "key": "start-boss",
+            "from": "start",
+            "to": "boss-approve",
+            "label": "提交",
+            "default": true,
+            "refs": [],
+            "reject": false
+          },
+          {
+            "key": "boss-end",
+            "from": "boss-approve",
+            "to": "end",
+            "label": "通过",
+            "default": true,
+            "refs": [],
+            "reject": false
+          },
+          {
+            "key": "boss-reject",
+            "from": "boss-approve",
+            "to": "start",
+            "label": "退回",
+            "reject": true,
+            "refs": [],
+            "default": false
+          }
+        ],
+        "refs": []
+      }
+    ],
+    "linkages": []
+  },
+  "specHash": "0bc1b9b7462eb679baefda426bb0350429c157db97c56efcf1930e712193adaa",
+  "origin": {
+    "baseUrl": "https://weapp.eteams.cn",
+    "environmentOrigin": "https://weapp.eteams.cn",
+    "tenantKeyHash": "e935f3c45cde50396423f880c586ae89cf2aa58ba254190dea6c449251823e4d"
+  },
+  "originHash": "2ec31ed249a138fecb9f85f22746d0d0b928b9e800828168f0f5609bb38d2694",
+  "resources": [
+    {
+      "id": "app:shangyifang",
+      "kind": "app",
+      "action": "noop",
+      "dependsOn": [],
+      "key": "shangyifang",
+      "label": "尚衣坊门店管理",
+      "target": {
+        "appId": "1352865344807395333"
+      },
+      "changes": [],
+      "warnings": [],
+      "blockers": [],
+      "fingerprint": {
+        "before": "8087c6bbaa1ed9f663359fc44bd238516c047b9971b3f0d8ab3291da0be1ab0f"
+      },
+      "readback": {
+        "kind": "app",
+        "expected": {
+          "exists": true,
+          "id": "1352865344807395333",
+          "name": "尚衣坊门店管理"
+        }
+      },
+      "destructive": false,
+      "writes": 0
+    },
+    {
+      "id": "workflow:restock-approval",
+      "kind": "workflow",
+      "action": "create",
+      "dependsOn": [],
+      "key": "restock-approval",
+      "label": "补货审批",
+      "externalFormObjId": "1352865349262426114",
+      "workflowKey": "restock-approval",
+      "target": {
+        "workflowId": null,
+        "objId": "1352865349262426114"
+      },
+      "changes": [
+        {
+          "op": "create-workflow",
+          "summary": "新建流程「补货审批」并绑定表单「补货申请」"
+        }
+      ],
+      "warnings": [],
+      "blockers": [],
+      "fingerprint": {
+        "before": "c28c4bf588d00a6cdb048ddbf9205fadacc05bf362a0e442e9d428f343a47ea7"
+      },
+      "readback": {
+        "kind": "workflow",
+        "expected": {
+          "exists": true,
+          "name": "补货审批",
+          "formObjId": "1352865349262426114"
+        }
+      },
+      "destructive": false,
+      "writes": 3
+    },
+    {
+      "id": "workflowNode:restock-approval/boss-approve",
+      "kind": "workflowNode",
+      "action": "create",
+      "dependsOn": [
+        "workflow:restock-approval"
+      ],
+      "key": "boss-approve",
+      "label": "老板审批",
+      "externalFormObjId": "1352865349262426114",
+      "workflowKey": "restock-approval",
+      "workflowNodeKey": "boss-approve",
+      "target": {
+        "workflowId": null,
+        "nodeId": null
+      },
+      "changes": [
+        {
+          "op": "create-workflow-node",
+          "summary": "新增approval节点「老板审批」，1 组操作者，含节点设置"
+        }
+      ],
+      "warnings": [],
+      "blockers": [],
+      "fingerprint": {
+        "before": "e39f603a5ebcff23859d200f9c9dc20f6c19d48aa185d09445bd42e31abcc3ff"
+      },
+      "readback": {
+        "kind": "workflowNode",
+        "expected": {
+          "exists": true,
+          "name": "老板审批",
+          "type": "approval",
+          "operators": 1,
+          "operatorTypes": [
+            "all"
+          ],
+          "fieldPermissions": [
+            {
+              "field": "bhsl",
+              "access": "readonly"
+            },
+            {
+              "field": "gys",
+              "access": "readonly"
+            }
+          ],
+          "settings": {
+            "opinionRequired": true
+          }
+        }
+      },
+      "destructive": false,
+      "writes": 4
+    },
+    {
+      "id": "workflowLink:restock-approval/start-boss",
+      "kind": "workflowLink",
+      "action": "create",
+      "dependsOn": [
+        "workflow:restock-approval",
+        "workflowNode:restock-approval/boss-approve"
+      ],
+      "key": "start-boss",
+      "label": "start → boss-approve（提交）",
+      "externalFormObjId": "1352865349262426114",
+      "workflowKey": "restock-approval",
+      "workflowLinkKey": "start-boss",
+      "target": {
+        "workflowId": null,
+        "linkId": null,
+        "fromNodeId": null,
+        "toNodeId": null
+      },
+      "changes": [
+        {
+          "op": "create-workflow-link",
+          "summary": "新增出口「提交」（start → boss-approve）"
+        }
+      ],
+      "warnings": [],
+      "blockers": [],
+      "fingerprint": {
+        "before": "e39f603a5ebcff23859d200f9c9dc20f6c19d48aa185d09445bd42e31abcc3ff"
+      },
+      "readback": {
+        "kind": "workflowLink",
+        "expected": {
+          "exists": true,
+          "from": "start",
+          "to": "boss-approve",
+          "label": "提交",
+          "condition": false
+        }
+      },
+      "destructive": false,
+      "writes": 1
+    },
+    {
+      "id": "workflowLink:restock-approval/boss-end",
+      "kind": "workflowLink",
+      "action": "create",
+      "dependsOn": [
+        "workflow:restock-approval",
+        "workflowNode:restock-approval/boss-approve"
+      ],
+      "key": "boss-end",
+      "label": "boss-approve → end（通过）",
+      "externalFormObjId": "1352865349262426114",
+      "workflowKey": "restock-approval",
+      "workflowLinkKey": "boss-end",
+      "target": {
+        "workflowId": null,
+        "linkId": null,
+        "fromNodeId": null,
+        "toNodeId": null
+      },
+      "changes": [
+        {
+          "op": "create-workflow-link",
+          "summary": "新增出口「通过」（boss-approve → end）"
+        }
+      ],
+      "warnings": [],
+      "blockers": [],
+      "fingerprint": {
+        "before": "e39f603a5ebcff23859d200f9c9dc20f6c19d48aa185d09445bd42e31abcc3ff"
+      },
+      "readback": {
+        "kind": "workflowLink",
+        "expected": {
+          "exists": true,
+          "from": "boss-approve",
+          "to": "end",
+          "label": "通过",
+          "condition": false
+        }
+      },
+      "destructive": false,
+      "writes": 1
+    },
+    {
+      "id": "workflowLink:restock-approval/boss-reject",
+      "kind": "workflowLink",
+      "action": "create",
+      "dependsOn": [
+        "workflow:restock-approval",
+        "workflowNode:restock-approval/boss-approve"
+      ],
+      "key": "boss-reject",
+      "label": "boss-approve → start（退回）",
+      "externalFormObjId": "1352865349262426114",
+      "workflowKey": "restock-approval",
+      "workflowLinkKey": "boss-reject",
+      "target": {
+        "workflowId": null,
+        "linkId": null,
+        "fromNodeId": null,
+        "toNodeId": null
+      },
+      "changes": [
+        {
+          "op": "create-workflow-link",
+          "summary": "新增出口「退回」（boss-approve → start）"
+        }
+      ],
+      "warnings": [],
+      "blockers": [],
+      "fingerprint": {
+        "before": "e39f603a5ebcff23859d200f9c9dc20f6c19d48aa185d09445bd42e31abcc3ff"
+      },
+      "readback": {
+        "kind": "workflowLink",
+        "expected": {
+          "exists": true,
+          "from": "boss-approve",
+          "to": "start",
+          "label": "退回",
+          "condition": false
+        }
+      },
+      "destructive": false,
+      "writes": 1
+    }
+  ],
+  "registry": {},
+  "impact": {
+    "creates": 5,
+    "adds": 0,
+    "noops": 1,
+    "blockers": 0,
+    "destroys": 0,
+    "destructive": false,
+    "formsCreated": [],
+    "existingFormsTouched": [],
+    "autoGrantsRemoved": [],
+    "writesEstimated": 10,
+    "byKind": {
+      "app": 1,
+      "workflow": 1,
+      "workflowNode": 1,
+      "workflowLink": 3
+    }
+  },
+  "canApply": true,
+  "blockers": [],
+  "mutationStarted": false,
+  "planHash": "c56448869228d731c4e26a4a26f2af82463adaf18d3de8aca7830d38e082656f",
+  "generatedAt": "2026-12-25T09:59:48.735Z",
+  "cliVersion": "1.8.24"
+}

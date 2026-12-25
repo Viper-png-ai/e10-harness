@@ -1,0 +1,124 @@
+{
+  "schemaVersion": "e10.plan-state/v1",
+  "planHash": "c56448869228d731c4e26a4a26f2af82463adaf18d3de8aca7830d38e082656f",
+  "specHash": "0bc1b9b7462eb679baefda426bb0350429c157db97c56efcf1930e712193adaa",
+  "originHash": "2ec31ed249a138fecb9f85f22746d0d0b928b9e800828168f0f5609bb38d2694",
+  "registry": {
+    "workflow:restock-approval": {
+      "kind": "workflow",
+      "platformId": "1352883890612797477",
+      "identity": "补货审批",
+      "fingerprint": "ebdfd601395d136cfc033c6c5c36bada100537891e0580ac2a3229e06aaa2e6d"
+    },
+    "app:shangyifang": {
+      "kind": "app",
+      "platformId": "1352865344807395333",
+      "identity": "尚衣坊门店管理",
+      "fingerprint": "2154dff8711a66ef99a3387d5a422e8150772e62ed47c99bf7e329d64ce6bc77"
+    }
+  },
+  "items": {
+    "app:shangyifang": {
+      "id": "app:shangyifang",
+      "status": "applied",
+      "attempts": 0,
+      "writeAttempted": false,
+      "warnings": [],
+      "finishedAt": "2026-12-25T10:00:27.242Z"
+    },
+    "workflow:restock-approval": {
+      "id": "workflow:restock-approval",
+      "status": "applied",
+      "attempts": 1,
+      "writeAttempted": true,
+      "warnings": [],
+      "snapshot": {
+        "path": "C:\\Users\\Administrator\\WorkBuddy\\2026-12-25-11-07-04\\e10-harness\\demo\\clothing-workflow.plan.snapshots\\workflow_restock-approval.json",
+        "hash": "e39f603a5ebcff23859d200f9c9dc20f6c19d48aa185d09445bd42e31abcc3ff"
+      },
+      "startedAt": "2026-12-25T10:00:27.260Z",
+      "readback": {
+        "exists": true,
+        "workflowId": "1352883890612797477",
+        "formObjId": "1352865349262426114"
+      },
+      "finishedAt": "2026-12-25T10:00:30.210Z"
+    },
+    "workflowNode:restock-approval/boss-approve": {
+      "id": "workflowNode:restock-approval/boss-approve",
+      "status": "applied",
+      "attempts": 1,
+      "writeAttempted": true,
+      "warnings": [
+        "删除平台审批节点后新节点被初始化为全字段只读，已恢复为可编辑后再应用 spec 字段权限"
+      ],
+      "snapshot": {
+        "path": "C:\\Users\\Administrator\\WorkBuddy\\2026-12-25-11-07-04\\e10-harness\\demo\\clothing-workflow.plan.snapshots\\workflowNode_restock-approval_boss-approve.json",
+        "hash": "e39f603a5ebcff23859d200f9c9dc20f6c19d48aa185d09445bd42e31abcc3ff"
+      },
+      "startedAt": "2026-12-25T10:00:30.228Z",
+      "readback": {
+        "exists": true,
+        "nodeId": "1352883903468724249",
+        "nodeType": "1"
+      },
+      "finishedAt": "2026-12-25T10:00:32.475Z"
+    },
+    "workflowLink:restock-approval/start-boss": {
+      "id": "workflowLink:restock-approval/start-boss",
+      "status": "applied",
+      "attempts": 1,
+      "writeAttempted": true,
+      "warnings": [],
+      "snapshot": {
+        "path": "C:\\Users\\Administrator\\WorkBuddy\\2026-12-25-11-07-04\\e10-harness\\demo\\clothing-workflow.plan.snapshots\\workflowLink_restock-approval_start-boss.json",
+        "hash": "e39f603a5ebcff23859d200f9c9dc20f6c19d48aa185d09445bd42e31abcc3ff"
+      },
+      "startedAt": "2026-12-25T10:00:32.490Z",
+      "readback": {
+        "exists": true,
+        "linkId": "1352883912019574806",
+        "conditionKey": ""
+      },
+      "finishedAt": "2026-12-25T10:00:32.802Z"
+    },
+    "workflowLink:restock-approval/boss-end": {
+      "id": "workflowLink:restock-approval/boss-end",
+      "status": "applied",
+      "attempts": 1,
+      "writeAttempted": true,
+      "warnings": [],
+      "snapshot": {
+        "path": "C:\\Users\\Administrator\\WorkBuddy\\2026-12-25-11-07-04\\e10-harness\\demo\\clothing-workflow.plan.snapshots\\workflowLink_restock-approval_boss-end.json",
+        "hash": "e39f603a5ebcff23859d200f9c9dc20f6c19d48aa185d09445bd42e31abcc3ff"
+      },
+      "startedAt": "2026-12-25T10:00:32.818Z",
+      "readback": {
+        "exists": true,
+        "linkId": "1352883916424544274",
+        "conditionKey": ""
+      },
+      "finishedAt": "2026-12-25T10:00:33.216Z"
+    },
+    "workflowLink:restock-approval/boss-reject": {
+      "id": "workflowLink:restock-approval/boss-reject",
+      "status": "applied",
+      "attempts": 1,
+      "writeAttempted": true,
+      "warnings": [],
+      "snapshot": {
+        "path": "C:\\Users\\Administrator\\WorkBuddy\\2026-12-25-11-07-04\\e10-harness\\demo\\clothing-workflow.plan.snapshots\\workflowLink_restock-approval_boss-reject.json",
+        "hash": "e39f603a5ebcff23859d200f9c9dc20f6c19d48aa185d09445bd42e31abcc3ff"
+      },
+      "startedAt": "2026-12-25T10:00:33.231Z",
+      "readback": {
+        "exists": true,
+        "linkId": "1352883916391907350",
+        "conditionKey": ""
+      },
+      "finishedAt": "2026-12-25T10:00:33.739Z"
+    }
+  },
+  "createdAt": "2026-12-25T10:00:26.521Z",
+  "updatedAt": "2026-12-25T10:00:33.751Z"
+}

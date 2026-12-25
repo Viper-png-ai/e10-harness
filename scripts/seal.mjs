@@ -13,7 +13,9 @@ for (const rel of GOVERNANCE_FILES) {
   const abs = resolve(root, rel);
   // 锚点自身受防改写保护，但不做自引用哈希
   if (rel === ".pi/governance.json" || !existsSync(abs)) continue;
-  files[rel] = createHash("sha256").update(readFileSync(abs)).digest("hex");
+  // 规范化行尾，保证 Windows CRLF 与 Linux LF 封存结果一致
+  const text = readFileSync(abs, "utf8").replace(/\r\n/g, "\n");
+  files[rel] = createHash("sha256").update(text, "utf8").digest("hex");
 }
 const anchor = {
   schemaVersion: "e10.governance/v1",
